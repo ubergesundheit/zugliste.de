@@ -1,0 +1,23 @@
+[project]
+name = "zugliste"
+version = "0.1.0"
+description = "Single-file search for named and unnamed IC/ICE trains from Wikipedia"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "beautifulsoup4==4.15.0",
+    "lxml==6.1.1",
+    "requests==2.33.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==9.0.3",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

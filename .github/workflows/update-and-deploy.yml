@@ -1,0 +1,78 @@
+name: Update data and deploy
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "data/**"
+      - "dist/**"
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Verify SHA-256 repository
+        run: make git-check
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Run offline tests
+        run: make test
+
+      - name: Fetch, parse and build
+        run: make update
+
+      - name: Validate single-file output
+        run: make check
+
+      - name: Commit data changes
+        run: |
+          if [ -z "$(git status --porcelain -- data/trains.json data/changelog.json)" ]; then
+            echo "No semantic data changes; nothing to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/trains.json data/changelog.json data/source.json
+          git commit -m "chore(data): update train data [skip ci]"
+          git push || (git pull --rebase && git push)
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

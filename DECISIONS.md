@@ -1,0 +1,302 @@
+# Decision Log
+
+Append-only architecture decision record (ADR) log for **zugliste.de**.
+
+Baseline recorded 2026-12-11 for the initial commit. No earlier history is implied. Existing entries
+are immutable: never edit, reorder, or delete them. Every change set must append a new entry at the
+bottom. To revise a decision, append a new ADR and state which earlier ADR it supersedes.
+
+Each entry has this shape:
+
+- Heading: `## ADR-NNNN: Short title`
+- `- Date: YYYY-MM-DD`
+- `- Status: Accepted`
+- `- Supersedes: none | ADR-NNNN`
+- `**Context:**` why this decision was needed
+- `**Decision:**` what was chosen
+- `**Consequences:**` trade-offs and affected files or commands
+
+---
+
+## ADR-0001: Static single-file website with no runtime network
+
+- Date: 2026-12-11
+- Status: Accepted
+- Supersedes: none
+
+**Context:** The site must be cheap to host, deterministic, privacy-preserving, and resilient, while
+displaying a small text dataset.
+
+**Decision:** Build one self-contained `dist/index.html` with inlined CSS, JavaScript, data, and
+changelog. Do not add a backend, database, CDN, web fonts, remote images, analytics, or runtime API
+calls. Only user-clickable links to Wikipedia and the license may leave the page.
+
+**Consequences:** `make check` must reject external subresources and network-capable JavaScript. All
+rendering uses embedded data. Features that require runtime network access or a framework are out of
+scope unless this ADR is superseded.
+
+---
+
+## ADR-0002: Wikipedia is the sole data source; parse rendered tables by header labels
+
+- Date: 2026-12-11
+- Status: Accepted
+- Supersedes: none
+
+**Context:** The dataset is the German Wikipedia article `Liste benannter IC/ICE-Fahrzeuge`, which
+changes over time and cannot be maintained by hand.
+
+**Decision:** Fetch that one article through the MediaWiki API (rendered HTML plus revision metadata,
+at most two API calls). Parse `table.wikitable` by normalized header labels, not fixed column
+indexes; expand rowspans; remove references, images, and styles before extracting text. Fail the run
+if parsing yields too few records or an implausibly large diff. Keep rendered HTML and revision
+metadata in `data/.cache/` (git-ignored).
+
+**Consequences:** Parser changes require fixtures and regression tests. Network failure or parser
+drift must leave committed data untouched and must not deploy. Do not crawl other pages or add
+sources without a new ADR.
+
+---
+
+## ADR-0003: Canonical data model, status derivation, and former-name supplementation
+
+- Date: 2026-12-11
+- Status: Accepted
+- Supersedes: none
+
+**Context:** Names can be renamed, transferred, retired, or used internally; the source mixes tables
+and a bullet list.
+
+**Decision:** Store stable-ID records with `category` in `gemeinde`, `region`, `ice-td`, `ehemalig`
+and `status` in `current`, `former`, `internal`. Derive status from dates per train number; ICE-TD
+given names are `internal`. Add `Ehemalige Namen` bullet-list names only when no dated record exists
+for that name. Keep historical records distinct and dedupe only exact semantic duplicates.
+
+**Consequences:** `data/trains.json` is canonical and generated; do not hand-edit it. Stable IDs and
+changelog history must survive unrelated parser changes. Ambiguous rows are skipped with warnings
+rather than guessed.
+
+---
+
+## ADR-0004: Search and UI defaults
+
+- Date: 2026-12-11
+- Status: Accepted
+- Supersedes: none
+
+**Context:** Users search by place, region, train name, or train number on mobile and desktop.
+
+**Decision:** German vanilla HTML/CSS/JS UI. Show all records by default with status badges; provide
+a toggle to hide former and internal names. Search is case- and diacritic-insensitive, matches German
+transliterations (`München`/`muenchen`), and ranks exact then prefix then substring matches. Match
+against name, search terms, train number, type, series, location, cars, remark, and section. Support
+`?q=` deep links and `alle=0` via `history.replaceState`. Include empty/no-result states and
+`aria-live` result counts. Render scraped text with DOM APIs and `textContent`.
+
+**Consequences:** No client-side framework. UI copy is German; sourced names remain unchanged. The
+mobile layout must work at 320 px. CSP may not be loosened for UI features.
+
+---
+
+## ADR-0005: Changelog is semantic, append-only, and fully embedded
+
+- Date: 2026-12-11
+- Status: Accepted
+- Supersedes: none
+
+**Context:** Users need provenance and a readable history; scheduled updates must not create noise.
+
+**Decision:** Diff canonical records by stable ID and semantic fields only; ignore timestamps. Append
+to `data/changelog.json` only on real changes. Embed and display the complete changelog in
+`index.html`. Block suspicious bulk changes (added, removed, or changed) unless `FORCE=1` is
+explicitly set after inspection.
+
+**Consequences:** Unchanged runs do not create entries. `data/source.json` is updated with the source
+revision and timestamp when data changes. Never fabricate or rewrite changelog history.
+
+---
+
+## ADR-0006: Deploy generated output to GitHub Pages via GitHub Actions
+
+- Date: 2026-12-11
+- Status: Accepted
+- Supersedes: none
+
+**Context:** The site must update on a schedule without a server.
+
+**Decision:** Use `.github/workflows/update-and-deploy.yml` to test, fetch, build, validate, commit
+semantic data changes back to `main`, upload `dist/`, and deploy to GitHub Pages. Use the built-in
+`GITHUB_TOKEN` with `contents: write`, `pages: write`, and `id-token: write`. Use one `pages`
+concurrency group without cancelling a deploy in progress. Production domain is `zugliste.de`; emit
+`dist/CNAME` and `dist/.nojekyll`. Never commit `dist/`.
+
+**Consequences:** DNS and GitHub Pages custom-domain/HTTPS settings remain external repository setup.
+Bot data commits use `[skip ci]` and must not re-trigger the build loop. Never force-push.
+
+---
+
+## ADR-0007: Maintain this append-only decision log
+
+- Date: 2026-12-11
+- Status: Accepted
+- Supersedes: none
+
+**Context:** AI agents and contributors need durable context for non-obvious choices and must not
+silently re-litigate them.
+
+**Decision:** Keep this file as the single append-only ADR log. Every change set appends a new
+numbered entry at the bottom. Never edit, reorder, or delete existing entries. To change a decision,
+append a new ADR with `Supersedes: ADR-NNNN` and leave the old entry intact.
+
+**Consequences:** `AGENTS.md` requires the log update as part of the definition of done. A change is
+incomplete without its entry. The log records decisions, not a full diff or commit history.
+
+---
+
+## ADR-0008: Enrich from a fixed registry of per-Baureihe sources
+
+- Date: 2026-12-12
+- Status: Accepted
+- Supersedes: ADR-0002
+
+**Context:** The main list is authoritative but leaves `vehicle_type`/`series` empty for many region
+records and can lag behind names documented on per-Baureihe articles. Users need richer cards without
+losing a trustworthy primary source.
+
+**Decision:** Fetch a fixed sequential `SOURCES` registry: the main list plus `Intercity 2`,
+`ICE 4`, `DB-Baureihe 403`, `406`, `407`, `408`, `ICE L`, `ICE 1`, `ICE 2`, and `ICE T`. Each source
+gets at most two MediaWiki API calls; no category crawling. The main article remains authoritative;
+enrichment fills missing fields and adds only genuinely new records. Parse combined
+`Triebzugnummer, Namensgebung`, separate train/name, and IC2 `Wagenpark`/`Namensgebung` columns by
+header labels; split multiple names; handle year-only ranges; skip remark-only cells; use 406
+`last_service` and section-based ICE-T/415 withdrawal. Deduplicate by dash/punctuation-insensitive
+name plus train number with a guarded short-name match and equivalent 47xx/7xx train-number
+spellings for the same series. Store per-record `source_page` and
+`source_revision`; list every fetched source in `data/source.json`, dataset metadata, and the UI.
+`DB-Baureihe 605` and `Intercity-Express` remain excluded (no usable train/name mapping).
+
+**Consequences:** A full update now performs one polite sequential pass over 11 pages instead of one.
+Any registered source failure aborts the run and preserves committed data. Parsers need per-shape
+fixtures and tests. Additional sources increase provenance data and file size modestly; main fields
+and names are never overwritten. Adding another page requires a registry entry, fixture/test, and
+documentation update. Affected files: `scripts/fetch_wikipedia.py`, `scripts/build_html.py`,
+`scripts/validate_output.py`, `templates/`, `data/*.json`, tests, `AGENTS.md`, `plan.md`, `README.md`.
+
+---
+
+## ADR-0009: Label Baureihe 408 as ICE 3 Neo
+
+- Date: 2026-12-12
+- Status: Accepted
+- Supersedes: none
+
+**Context:** Baureihe 408 is marketed and documented as ICE 3 Neo, but the main table's type column
+and the registered 408 source supplied the generic `ICE 3` label. Users saw the wrong fleet name on
+eight records.
+
+**Decision:** Normalize `vehicle_type` to **`ICE 3 Neo`** whenever `series == "Baureihe 408"`, in
+both main-article and enrichment records. Keep the `series` value unchanged. Set the 408 `Source`
+vehicle type to `ICE 3 Neo` and add a regression test for the normalization.
+
+**Consequences:** The eight affected records change semantically and the changelog records
+`8 geändert`. The change is display/data normalization only; search, status, provenance, and IDs are
+unchanged. Affected files: `scripts/fetch_wikipedia.py`, `tests/test_vehicle_sources.py`,
+`data/*.json`, `AGENTS.md`, `plan.md`, `DECISIONS.md`.
+
+---
+
+## ADR-0010: Use uv for pinned Python builds
+
+- Date: 2026-12-12
+- Status: Accepted
+- Supersedes: none
+
+**Context:** The build used a loose `requirements.txt`, a system `python3`, and pip in CI. Local and
+CI dependency sets could drift, and the local Python version is newer than the CI target.
+
+**Decision:** Use uv as the project runner. Keep dependencies in `pyproject.toml`, commit
+`uv.lock`, and pin Python 3.12 in `.python-version`. Run Make targets through
+`uv run --frozen`. CI uses `astral-sh/setup-uv` and `uv sync --frozen` instead of setup-python and
+pip. Remove `requirements.txt`.
+
+**Consequences:** Dependency changes require `uv lock` plus a committed `uv.lock`. `make test`,
+`make fetch`, `make build`, `make check`, and `make serve` use the locked environment. The local
+`.venv/` stays git-ignored. Affected files: `pyproject.toml`, `uv.lock`, `.python-version`,
+`Makefile`, `.github/workflows/update-and-deploy.yml`, `AGENTS.md`, `plan.md`, `README.md`.
+
+---
+
+## ADR-0011: Include unnamed trains and link every result to its Baureihe
+
+- Date: 2026-12-12
+- Status: Accepted
+- Supersedes: none
+
+**Context:** Many registered source rows have a Triebzugnummer but no name (especially ICE 4, IC2,
+Baureihe 407, and 408). The site omitted them, so a user searching for a known train number such as
+`8012` got no result. Cards also linked only to the source table, not to the vehicle class article.
+This extends ADR-0008: all other source, merge, and provenance rules remain in force.
+
+**Decision:** Treat unnamed rows with a train number as first-class records: `name: null`,
+`category: "unbenannt"`, empty `name_normalized`, no `named_on`, and search by `train_number`.
+Render them as “Triebzug <Nummer>”. Merge an unnamed candidate into an existing named record when
+train number and series/type agree; never add a duplicate unnamed card. Collapse duplicate unnamed
+rows for the same train and series. Derive status by train number like named records. Add a
+build-time `series_links` mapping and render a Baureihe Wikipedia link on every card; validation
+fails if a record has no mapping. Remark-only rows without a train number remain skipped.
+
+**Consequences:** The dataset grows from 386 to 636 records: 250 unnamed trains added and no
+records removed or changed. The generated page grows to about 373 KB, so the size target is now
+under ~500 KB. The one-time change exceeded the 50% bulk-change guard and was intentionally run with
+`FORCE=1`; the changelog records `250 hinzugefügt`. New Baureihen or train types require a
+`series_links` entry. Affected files: `scripts/fetch_wikipedia.py`, `scripts/build_html.py`,
+`scripts/validate_output.py`, `templates/app.js`, `templates/index.html`,
+`tests/test_vehicle_sources.py`, `tests/test_output.py`, `data/*.json`, `AGENTS.md`, `plan.md`,
+`README.md`.
+
+---
+
+## ADR-0012: Keep the data changelog and link GitHub history
+
+- Date: 2026-12-12
+- Status: Accepted
+- Supersedes: none
+
+**Context:** The page has a semantic data changelog from `data/changelog.json`, while the code and
+commit history live in GitHub. Users need a path from the page to the repository and from the data
+history to the fuller commit history. Generating the page from live git history would add build-time
+state and make offline builds fragile.
+
+**Decision:** Keep the existing semantic data changelog as the embedded history. Link the GitHub
+repository and its `main` commit history from the changelog intro and footer. Validate both links in
+the generated output. Do not fetch commits at runtime or build time.
+
+**Consequences:** The page remains deterministic and offline-buildable. The changelog describes data
+changes, not every code commit; the GitHub link makes that distinction visible. A repository rename
+or branch change requires updating the build constants. Affected files: `scripts/build_html.py`,
+`scripts/validate_output.py`, `templates/index.html`, `tests/test_output.py`, `AGENTS.md`,
+`plan.md`, `README.md`.
+
+---
+
+## ADR-0013: Use Git SHA-256 object format
+
+- Date: 2026-12-12
+- Status: Accepted
+- Supersedes: none
+
+**Context:** The repository was re-initialized with `git init --object-format=sha256`, so object IDs
+are 64 hex characters. GitHub supports SHA-256 repositories in public preview, but older CI actions
+and tools assume 40-character IDs. Git cannot mix SHA-1 and SHA-256 histories or convert a repository
+in place.
+
+**Decision:** Keep the project on Git's SHA-256 object format. Require Git 2.30+ and
+`actions/checkout` 6.0.3+; the workflow uses `actions/checkout@v6`. Add `make git-check` to verify
+`git rev-parse --show-object-format` reports `sha256`, and run it in CI after checkout. Do not add
+fixed 40-character object-ID assumptions. The GitHub repository must be created with
+`hash_algorithm=sha256`.
+
+**Consequences:** The GitHub remote must be SHA-256 or pushes will fail. Existing SHA-1 remotes and
+history cannot be reused. Tooling must handle 64-character IDs. The local build remains independent
+of Git object IDs. Affected files: `.github/workflows/update-and-deploy.yml`, `Makefile`,
+`AGENTS.md`, `plan.md`, `README.md`.

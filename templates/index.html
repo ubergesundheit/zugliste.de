@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Schnellsuche für IC- und ICE-Fahrzeuge nach Name, Ort oder Triebzugnummer aus der deutschsprachigen Wikipedia.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>zugliste.de – IC/ICE-Fahrzeuge</title>
+<style>
+{{STYLES}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#q">Zur Suche springen</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <p class="eyebrow">Fahrzeugverzeichnis der Deutschen Bahn</p>
+    <h1>zugliste.de</h1>
+    <p class="lede">IC- und ICE-Fahrzeuge finden. Geben Sie einen Orts-, Regions- oder Zugnamen oder eine Triebzugnummer ein.</p>
+    <form class="search" id="search-form" role="search" action="#" novalidate>
+      <label for="q">Zugname, Ort oder Triebzugnummer</label>
+      <div class="search-row">
+        <input id="q" name="q" type="search" inputmode="search" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="z.&nbsp;B. München, Berlin, 8012">
+        <button type="reset" id="clear" class="clear" aria-label="Suche leeren">Leeren</button>
+      </div>
+    </form>
+    <div class="toolbar">
+      <p class="result-count" id="result-count" aria-live="polite">Einträge werden geladen …</p>
+      <p class="data-stand">Datenstand: <a href="#datenstand">{{REVISION_DAY}}</a></p>
+      <label class="toggle">
+        <input type="checkbox" id="show-all" checked>
+        <span>Ehemalige und interne Einträge anzeigen</span>
+      </label>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <noscript>
+    <p class="notice">Die Suche benötigt JavaScript. Datenquelle, Lizenz und Änderungsverlauf sind weiterhin auf dieser Seite sichtbar.</p>
+  </noscript>
+
+  <section class="results-section" aria-labelledby="results-heading">
+    <h2 class="visually-hidden" id="results-heading">Suchergebnisse</h2>
+    <ul class="results" id="results"></ul>
+    <p class="empty" id="no-results" hidden>Keine Treffer. Versuchen Sie einen kürzeren Suchbegriff, eine andere Schreibweise oder eine Triebzugnummer.</p>
+  </section>
+
+  <section class="status-panel" id="datenstand" aria-labelledby="status-heading">
+    <h2 id="status-heading">Datenstand</h2>
+    <p>
+      Quelle: <a href="{{SOURCE_URL}}" rel="noopener noreferrer">{{SOURCE_TITLE}}</a>
+      · Lizenz: <a href="{{LICENSE_URL}}" rel="noopener noreferrer">{{LICENSE}}</a>
+    </p>
+    {{SOURCE_LIST}}
+    <p>
+      Wikipedia-Revision <a href="{{REVISION_URL}}" rel="noopener noreferrer">{{REVISION}}</a>
+      vom {{REVISION_DATE}}
+      · zuletzt geprüft: <time datetime="{{FETCHED_AT_ISO}}">{{FETCHED_AT}}</time>
+      · {{RECORD_COUNT}} Einträge
+    </p>
+    <p class="small">Diese Seite lädt nach dem Aufruf keine externen Daten. Die Links zu Wikipedia und zur Lizenz werden nur beim Anklicken geöffnet.</p>
+  </section>
+
+  <section class="changelog" id="changelog" aria-labelledby="changelog-heading">
+    <h2 id="changelog-heading">Änderungsverlauf</h2>
+    <p class="small">
+      Dokumentierte Datenänderungen: {{CHANGELOG_COUNT}}. Neueste zuerst.
+      Die vollständige <a href="{{COMMITS_URL}}" rel="noopener noreferrer">Commit-Historie</a>
+      ist auf GitHub einsehbar.
+    </p>
+    <ol class="changelog-list">
+      {{CHANGELOG_ITEMS}}
+    </ol>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>
+      Daten abgeleitet aus <a href="{{SOURCE_URL}}" rel="noopener noreferrer">Wikipedia – {{SOURCE_TITLE}}</a>,
+      veröffentlicht unter <a href="{{LICENSE_URL}}" rel="noopener noreferrer">{{LICENSE}}</a>.
+      Maßgeblich ist der Stand der verlinkten Quelle.
+    </p>
+    <p>
+      Quellcode:
+      <a href="{{REPOSITORY_URL}}" rel="noopener noreferrer">GitHub-Repository</a>
+      · <a href="{{COMMITS_URL}}" rel="noopener noreferrer">Commit-Historie</a>.
+      Keine Cookies, keine Analyse, keine externen Ladevorgänge.
+    </p>
+  </div>
+</footer>
+
+<script type="application/json" id="train-data">{{DATA_JSON}}</script>
+<script>
+{{SCRIPT}}
+</script>
+</body>
+</html>

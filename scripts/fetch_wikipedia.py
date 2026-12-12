@@ -1397,6 +1397,14 @@ def diff_records(
     return added, removed, changed
 
 
+def has_semantic_changes(
+    previous: list[dict[str, Any]],
+    current: list[dict[str, Any]],
+) -> bool:
+    added, removed, changed = diff_records(previous, current)
+    return bool(added or removed or changed)
+
+
 def update_changelog(
     previous_records: list[dict[str, Any]],
     records: list[dict[str, Any]],
@@ -1542,35 +1550,39 @@ def main() -> int:
         return 1
 
     previous = load_json(DATA_DIR / "trains.json", {}).get("records", [])
+    data_changed = has_semantic_changes(previous, records)
     changelog = update_changelog(previous, records, revision, revision_timestamp)
 
-    dataset = {
-        "metadata": {
-            "generated_at": iso_now(),
-            "source_page": PAGE_TITLE,
-            "source_url": PAGE_URL,
-            "source_revision": revision,
-            "source_timestamp": revision_timestamp,
-            "record_count": len(records),
-            "generator": "scripts/fetch_wikipedia.py",
+    if data_changed:
+        dataset = {
+            "metadata": {
+                "generated_at": iso_now(),
+                "source_page": PAGE_TITLE,
+                "source_url": PAGE_URL,
+                "source_revision": revision,
+                "source_timestamp": revision_timestamp,
+                "record_count": len(records),
+                "generator": "scripts/fetch_wikipedia.py",
+                "sources": sources_meta,
+            },
+            "records": records,
+        }
+        source = {
+            "page_title": PAGE_TITLE,
+            "page_url": PAGE_URL,
+            "revision": revision,
+            "revision_timestamp": revision_timestamp,
+            "fetched_at": iso_now(),
+            "license": LICENSE,
+            "license_url": LICENSE_URL,
             "sources": sources_meta,
-        },
-        "records": records,
-    }
-    source = {
-        "page_title": PAGE_TITLE,
-        "page_url": PAGE_URL,
-        "revision": revision,
-        "revision_timestamp": revision_timestamp,
-        "fetched_at": iso_now(),
-        "license": LICENSE,
-        "license_url": LICENSE_URL,
-        "sources": sources_meta,
-    }
+        }
 
-    write_json(DATA_DIR / "trains.json", dataset)
-    write_json(DATA_DIR / "changelog.json", changelog)
-    write_json(DATA_DIR / "source.json", source)
+        write_json(DATA_DIR / "trains.json", dataset)
+        write_json(DATA_DIR / "changelog.json", changelog)
+        write_json(DATA_DIR / "source.json", source)
+    else:
+        print("no semantic data changes; leaving committed data untouched")
 
     status_counts: dict[str, int] = defaultdict(int)
     for record in records:

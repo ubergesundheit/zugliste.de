@@ -300,3 +300,25 @@ fixed 40-character object-ID assumptions. The GitHub repository must be created 
 history cannot be reused. Tooling must handle 64-character IDs. The local build remains independent
 of Git object IDs. Affected files: `.github/workflows/update-and-deploy.yml`, `Makefile`,
 `AGENTS.md`, `plan.md`, `README.md`.
+
+---
+
+## ADR-0014: Skip no-op data writes and rebuild on rejected data pushes
+
+- Date: 2026-12-12
+- Status: Accepted
+- Supersedes: none
+
+**Context:** Every fetch rewrote `generated_at`/`fetched_at`, so scheduled runs always committed
+timestamp-only changes. A push race then made `git pull --rebase` conflict in generated JSON and
+failed the workflow, preventing deployment.
+
+**Decision:** Skip all `data/*.json` writes when semantic record fields are unchanged. Keep the
+existing committed timestamps and provenance in that case. In CI, if a data push is rejected, fetch
+`origin/main`, reset to it, rerun `make update` and `make check`, and retry up to three times instead
+of rebasing conflicting generated data.
+
+**Consequences:** No-op runs leave the worktree clean and do not create bot commits. Data timestamps
+describe the last semantic data change. Rejected pushes rebuild deterministically from the latest
+remote data. Affected files: `scripts/fetch_wikipedia.py`, `tests/test_changelog.py`,
+`.github/workflows/update-and-deploy.yml`, `AGENTS.md`, `plan.md`, `README.md`.

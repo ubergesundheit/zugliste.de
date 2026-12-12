@@ -25,7 +25,7 @@ run `make git-check` and use Git 2.30+ (the GitHub repo must also be created wit
 ## Usage
 
 ```sh
-make fetch    # fetch Wikipedia and update data/*.json
+make fetch    # fetch Wikipedia; write data/*.json only on semantic changes
 make build    # generate dist/index.html from committed data (offline)
 make update   # fetch + build
 make test     # offline pytest suite
@@ -48,7 +48,9 @@ make clean
 4. GitHub Actions runs tests, fetches, builds, validates, commits data changes back to `main`, and
    deploys `dist/` to GitHub Pages.
 
-If fetching or parsing fails, committed data is left untouched and no broken site is deployed.
+If fetching or parsing fails, committed data is left untouched and no broken site is deployed. A
+fetch with no semantic record changes also leaves all `data/*.json` files unchanged, so no
+timestamp-only bot commits are created.
 
 ## Deployment
 

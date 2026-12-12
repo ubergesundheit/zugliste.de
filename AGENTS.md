@@ -191,6 +191,8 @@ Do not add a backend, database, CDN, or client-side framework.
 - Supplement names from the main article's `Ehemalige Namen` bullet list only when no dated record
   exists for that name.
 - Diff by stable ID and semantic fields only. Ignore fetch/build timestamps.
+- If a fetch produces no semantic record changes, leave `data/*.json` untouched so timestamp-only
+  updates are not committed.
 - Append to `data/changelog.json` only on real data changes. Never fabricate entries.
 - On a large unexpected diff, fail the run instead of publishing; document any force override.
 - Embed and show the complete changelog in HTML; keep the full history in the repository.
@@ -230,7 +232,9 @@ Workflow: `.github/workflows/update-and-deploy.yml`
   `uv sync --frozen` → `make test` → `make update` → `make check` →
   commit `data/` only if changed (`[skip ci]`, bot identity, no force-push) →
   upload `dist/` artifact → deploy Pages.
-- Never commit `dist/`. Never force-push. Retry a non-fast-forward data commit once.
+- Never commit `dist/`. Never force-push. On a rejected data push, reset to `origin/main`, rerun
+  `make update` and `make check`, and retry up to three times. Do not rebase conflicting generated
+  data.
 - Do not let bot data commits re-trigger the build loop.
 - Custom domain: `zugliste.de`; `dist/CNAME` contains the domain; `dist/.nojekyll` exists.
 - GitHub Pages source is **GitHub Actions** with Enforce HTTPS. DNS is managed outside the repo.

@@ -42,6 +42,13 @@ def test_diff_detects_added_removed_and_changed():
     assert changed == ["Bremen · 1111 · ICE T"]
 
 
+def test_provenance_only_changes_are_not_semantic():
+    old = [record("a", source_revision=1)]
+    new = [record("a", source_revision=2, source_timestamp="2026-01-01T00:00:00Z")]
+
+    assert fw.has_semantic_changes(old, new) is False
+
+
 def test_initial_entry_is_created_once(tmp_path, monkeypatch):
     monkeypatch.setattr(fw, "DATA_DIR", tmp_path)
     records = [record("a"), record("b", "Bremen")]

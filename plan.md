@@ -492,7 +492,8 @@ concurrency:
 7. Run `make check`.
 8. If `data/` changed, commit it as `github-actions[bot]` with a message like
    `chore(data): update train data (rev 123456789) [skip ci]` and push.
-   - Retry once on a non-fast-forward push; never force-push.
+   - On a rejected push, `git fetch origin main`, reset to `origin/main`, rerun `make update` and
+     `make check`, and retry up to three times; never force-push or rebase conflicting generated data.
    - Commit only `data/` files, never `dist/`.
 9. Upload `dist/` with `actions/upload-pages-artifact`.
 10. Deploy with `actions/deploy-pages` in a `github-pages` environment.

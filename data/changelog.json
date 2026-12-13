@@ -365,6 +365,24 @@
       "source_revision": 272783317,
       "source_timestamp": "2026-12-05T14:11:39Z",
       "summary": "250 hinzugefügt."
+    },
+    {
+      "added": [
+        "Limburg an der Lahn · 8059 · ICE 3 Neo"
+      ],
+      "changed": [],
+      "changed_at": "2026-12-13T09:22:50Z",
+      "counts": {
+        "added": 1,
+        "changed": 0,
+        "removed": 0,
+        "total": 637
+      },
+      "initial": false,
+      "removed": [],
+      "source_revision": 273007137,
+      "source_timestamp": "2026-12-13T03:25:52Z",
+      "summary": "1 hinzugefügt."
     }
   ]
 }

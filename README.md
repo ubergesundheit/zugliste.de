@@ -57,7 +57,7 @@ timestamp-only bot commits are created.
 ## Deployment
 
 The workflow is `.github/workflows/update-and-deploy.yml`. It checks out with
-`actions/checkout@v6` (SHA-256 support), verifies the object format, provisions uv, runs
+`actions/checkout@v7` (SHA-256 support), verifies the object format, provisions uv, runs
 `uv sync --frozen`, and then runs tests, fetch, build, and validation daily at 04:17 UTC, on manual
 dispatch, and on pushes to `main` that do not only touch `data/` or `dist/`.
 

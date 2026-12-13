@@ -236,11 +236,11 @@ Workflow: `.github/workflows/update-and-deploy.yml`
 - `update-and-deploy.yml` triggers: daily schedule (UTC), `workflow_dispatch`, push to `main`
   ignoring `data/**` and `dist/**`.
 - `pr-dry-run.yml` triggers: every `pull_request`; read-only permissions; no fetch, commit, upload,
-  or deploy. It checks out with `actions/checkout@v6`, verifies SHA-256, then runs `make test`,
+  or deploy. It checks out with `actions/checkout@v7`, verifies SHA-256, then runs `make test`,
   `make build`, and `make check` from committed data.
 - Permissions: `contents: write`, `pages: write`, `id-token: write`.
 - Use a single Pages concurrency group; do not cancel a deploy in progress.
-- Steps: `actions/checkout@v6` → verify SHA-256 format → `astral-sh/setup-uv` →
+- Steps: `actions/checkout@v7` → verify SHA-256 format → `astral-sh/setup-uv` →
   `uv sync --frozen` → `make test` → `make update` → `make check` →
   commit `data/` only if changed (`[skip ci]`, bot identity, no force-push) →
   upload `dist/` artifact → deploy Pages.

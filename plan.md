@@ -492,7 +492,7 @@ concurrency:
 
 ### 8.3 Steps
 
-1. Checkout with `actions/checkout@v6` (SHA-256 support).
+1. Checkout with `actions/checkout@v7` (SHA-256 support).
 2. Verify `git rev-parse --show-object-format` reports `sha256`.
 3. Set up uv with `astral-sh/setup-uv` and caching.
 4. Run `uv sync --frozen` with Python 3.15 (`.python-version`).
@@ -512,7 +512,7 @@ If any step before deployment fails, nothing is published; the previous site sta
 ### 8.3.1 Pull-request dry run
 
 `.github/workflows/pr-dry-run.yml` runs on every pull request with `contents: read`. It checks out
-with `actions/checkout@v6`, verifies the SHA-256 object format, installs frozen dependencies, then
+with `actions/checkout@v7`, verifies the SHA-256 object format, installs frozen dependencies, then
 runs `make test`, `make build`, and `make check` from committed data. It never calls `make fetch`,
 writes back data, or deploys.
 

@@ -56,8 +56,9 @@ running ad-hoc scripts.
 - `DECISIONS.md` — append-only ADR/decision log; update it with every change.
 - `Makefile` — single entry point for all dev/CI tasks.
 - `pyproject.toml` — uv project metadata and pinned Python dependencies.
+- `renovate.json` — Renovate configuration for dependency and action updates.
 - `uv.lock` — resolved lockfile (commit it).
-- `.python-version` — Python version used by uv (3.12).
+- `.python-version` — Python version used by uv (3.15).
 - `scripts/fetch_wikipedia.py` — MediaWiki API client, table parsing, normalization, diffing, and data update.
 - `scripts/build_html.py` — single-file HTML generation and server-rendered changelog.
 - `scripts/validate_output.py` — output guardrails used by `make check`.
@@ -113,7 +114,8 @@ Do not add a backend, database, CDN, or client-side framework.
 
 ## Python conventions
 
-- Python 3.12, standard library first.
+- Python 3.15 is pinned in `.python-version`; keep code compatible with 3.12+
+  (`requires-python = ">=3.12"`). Standard library first.
 - Allowed third-party packages: `requests`, `beautifulsoup4`, `lxml`. Add others only when clearly
   justified; update `pyproject.toml`, `uv.lock`, and `plan.md`.
 - Type hints on public functions. Small, pure functions around parsing/normalization are preferred.
@@ -234,11 +236,11 @@ Workflow: `.github/workflows/update-and-deploy.yml`
 - `update-and-deploy.yml` triggers: daily schedule (UTC), `workflow_dispatch`, push to `main`
   ignoring `data/**` and `dist/**`.
 - `pr-dry-run.yml` triggers: every `pull_request`; read-only permissions; no fetch, commit, upload,
-  or deploy. It checks out with `actions/checkout@v6`, verifies SHA-256, then runs `make test`,
+  or deploy. It checks out with `actions/checkout@v7`, verifies SHA-256, then runs `make test`,
   `make build`, and `make check` from committed data.
 - Permissions: `contents: write`, `pages: write`, `id-token: write`.
 - Use a single Pages concurrency group; do not cancel a deploy in progress.
-- Steps: `actions/checkout@v6` → verify SHA-256 format → `astral-sh/setup-uv` →
+- Steps: `actions/checkout@v7` → verify SHA-256 format → `astral-sh/setup-uv` →
   `uv sync --frozen` → `make test` → `make update` → `make check` →
   commit `data/` only if changed (`[skip ci]`, bot identity, no force-push) →
   upload `dist/` artifact → deploy Pages.

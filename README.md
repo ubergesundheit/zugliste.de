@@ -18,8 +18,8 @@ Hobbyprojekt (“AI Slop”), not an official DB service, and links the reposito
 
 Architecture decisions are recorded in the append-only [`DECISIONS.md`](DECISIONS.md).
 
-Dependencies are pinned in `pyproject.toml`/`uv.lock`. On a fresh checkout run `uv sync --frozen`
-once; all Make targets then use `uv run --frozen`. The repository uses Git's SHA-256 object format:
+Dependencies are pinned in `pyproject.toml`/`uv.lock` and Python 3.15 is pinned in `.python-version`.
+On a fresh checkout run `uv sync --frozen` once; all Make targets then use `uv run --frozen`. The repository uses Git's SHA-256 object format:
 run `make git-check` and use Git 2.30+ (the GitHub repo must also be created with
 `hash_algorithm=sha256`).
 
@@ -57,7 +57,7 @@ timestamp-only bot commits are created.
 ## Deployment
 
 The workflow is `.github/workflows/update-and-deploy.yml`. It checks out with
-`actions/checkout@v6` (SHA-256 support), verifies the object format, provisions uv, runs
+`actions/checkout@v7` (SHA-256 support), verifies the object format, provisions uv, runs
 `uv sync --frozen`, and then runs tests, fetch, build, and validation daily at 04:17 UTC, on manual
 dispatch, and on pushes to `main` that do not only touch `data/` or `dist/`.
 

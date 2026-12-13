@@ -386,3 +386,26 @@ never fetches, commits, uploads an artifact, or deploys.
 **Consequences:** PRs get fast, deterministic validation without network data or write access.
 Deployment and data updates remain confined to the scheduled/manual workflow. Affected files:
 `.github/workflows/pr-dry-run.yml`, `AGENTS.md`, `plan.md`, `README.md`.
+
+---
+
+## ADR-0018: Apply all open Renovate updates together
+
+- Date: 2026-12-13
+- Status: Accepted
+- Supersedes: none
+
+**Context:** Nine Renovate branches were open with stale bases: actions/checkout 7,
+configure-pages 6, deploy-pages 5, upload-pages-artifact 5, Renovate config, lxml 6.2.1,
+pytest 9.2.0, Python 3.15, and requests 2.34.2. Merging them individually would repeatedly rebuild
+the same workflow and lockfile changes.
+
+**Decision:** Create branch `renovate/all-updates`, merge every open Renovate branch, keep both
+lxml 6.2.1 and requests 2.34.2 in the `pyproject.toml` conflict, and regenerate `uv.lock` from the
+combined pins. Update documentation for the Python 3.15 pin, the new GitHub Action versions, and
+`renovate.json`. Collapse the result into one conventional commit so the updates are applied at once.
+
+**Consequences:** The branch contains all dependency and action updates with one lockfile resolution
+and no stale branch deletions. CI uses Python 3.15 while the project remains compatible with 3.12+.
+Affected files: `.github/workflows/*.yml`, `.python-version`, `pyproject.toml`, `uv.lock`,
+`renovate.json`, `AGENTS.md`, `plan.md`, `README.md`, `DECISIONS.md`.

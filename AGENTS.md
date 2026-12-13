@@ -69,6 +69,7 @@ running ad-hoc scripts.
 - `tests/fixtures/` — small, manually trimmed HTML/JSON fixtures. Safe to commit.
 - `dist/` — generated output; **never edit and never commit**.
 - `.github/workflows/update-and-deploy.yml` — scheduled fetch, build, commit-back, deploy.
+- `.github/workflows/pr-dry-run.yml` — offline test/build/check dry run for pull requests.
 
 Do not add a backend, database, CDN, or client-side framework.
 
@@ -230,8 +231,11 @@ Land/Baureihe without train numbers). Do not ingest them without redesigning the
 
 Workflow: `.github/workflows/update-and-deploy.yml`
 
-- Triggers: daily schedule (UTC), `workflow_dispatch`, push to `main` ignoring `data/**` and
-  `dist/**`.
+- `update-and-deploy.yml` triggers: daily schedule (UTC), `workflow_dispatch`, push to `main`
+  ignoring `data/**` and `dist/**`.
+- `pr-dry-run.yml` triggers: every `pull_request`; read-only permissions; no fetch, commit, upload,
+  or deploy. It checks out with `actions/checkout@v6`, verifies SHA-256, then runs `make test`,
+  `make build`, and `make check` from committed data.
 - Permissions: `contents: write`, `pages: write`, `id-token: write`.
 - Use a single Pages concurrency group; do not cancel a deploy in progress.
 - Steps: `actions/checkout@v6` → verify SHA-256 format → `astral-sh/setup-uv` →

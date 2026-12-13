@@ -10,7 +10,7 @@ included. The page is rebuilt and deployed to GitHub Pages by GitHub Actions on 
 - Primary source article: **https://de.wikipedia.org/wiki/Liste_benannter_IC/ICE-Fahrzeuge**
 - Enrichment sources: fixed registry of per-Baureihe articles (see §3.2)
 - Hosting: GitHub Pages (Actions deployment, custom domain)
-- Build: Makefile + uv + Python 3.12
+- Build: Makefile + uv + Python 3.15 (code remains compatible with 3.12+)
 - Git: SHA-256 repositories; Git 2.30+ and `actions/checkout` 6.0.3+
 - Runtime: no backend, no database, no external subresources
 
@@ -401,9 +401,11 @@ Deduplicate:
 ├── uv.lock
 ├── .python-version
 ├── .gitignore
+├── renovate.json
 ├── .github/
 │   └── workflows/
-│       └── update-and-deploy.yml
+│       ├── update-and-deploy.yml
+│       └── pr-dry-run.yml
 ├── data/
 │   ├── trains.json
 │   ├── changelog.json
@@ -493,7 +495,7 @@ concurrency:
 1. Checkout with `actions/checkout@v6` (SHA-256 support).
 2. Verify `git rev-parse --show-object-format` reports `sha256`.
 3. Set up uv with `astral-sh/setup-uv` and caching.
-4. Run `uv sync --frozen` with Python 3.12.
+4. Run `uv sync --frozen` with Python 3.15 (`.python-version`).
 5. Run `make test` (which uses `uv run --frozen`).
 6. Run `make fetch` (network) and `make build`.
 7. Run `make check`.

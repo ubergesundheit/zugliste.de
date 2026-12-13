@@ -56,8 +56,9 @@ running ad-hoc scripts.
 - `DECISIONS.md` — append-only ADR/decision log; update it with every change.
 - `Makefile` — single entry point for all dev/CI tasks.
 - `pyproject.toml` — uv project metadata and pinned Python dependencies.
+- `renovate.json` — Renovate configuration for dependency and action updates.
 - `uv.lock` — resolved lockfile (commit it).
-- `.python-version` — Python version used by uv (3.12).
+- `.python-version` — Python version used by uv (3.15).
 - `scripts/fetch_wikipedia.py` — MediaWiki API client, table parsing, normalization, diffing, and data update.
 - `scripts/build_html.py` — single-file HTML generation and server-rendered changelog.
 - `scripts/validate_output.py` — output guardrails used by `make check`.
@@ -113,7 +114,8 @@ Do not add a backend, database, CDN, or client-side framework.
 
 ## Python conventions
 
-- Python 3.12, standard library first.
+- Python 3.15 is pinned in `.python-version`; keep code compatible with 3.12+
+  (`requires-python = ">=3.12"`). Standard library first.
 - Allowed third-party packages: `requests`, `beautifulsoup4`, `lxml`. Add others only when clearly
   justified; update `pyproject.toml`, `uv.lock`, and `plan.md`.
 - Type hints on public functions. Small, pure functions around parsing/normalization are preferred.

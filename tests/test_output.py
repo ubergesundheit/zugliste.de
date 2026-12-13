@@ -13,6 +13,7 @@ def make_record(index: int):
         "category": "gemeinde",
         "vehicle_type": "ICE 4",
         "series": "Baureihe 412",
+        "subseries": "Baureihe 412 lang",
         "train_number": str(9000 + index),
         "cars": f"6812 {index:03d}",
         "location": "Testbahnhof",
@@ -118,6 +119,7 @@ def test_build_and_validate_single_file(tmp_path, monkeypatch):
     assert "https://github.com/ubergesundheit/zugliste.de/commits/main" in html
     assert "AI Slop" in html
     assert 'class="ai-slop"' in html
+    assert '"subseries":"Baureihe 412 lang"' in html
     assert (dist_dir / "CNAME").read_text(encoding="utf-8").strip() == "zugliste.de"
     assert (dist_dir / ".nojekyll").exists()
 

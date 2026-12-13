@@ -55,6 +55,7 @@ class Source:
     vehicle_type: str | None = None
     series: str | None = None
     series_from_section: bool = False
+    subseries_by_section: tuple[tuple[str, str], ...] = ()
     use_last_service: bool = False
     withdrawal_sections: tuple[str, ...] = ()
 
@@ -79,6 +80,11 @@ SOURCES: tuple[Source, ...] = (
         "https://de.wikipedia.org/wiki/ICE_4",
         vehicle_type="ICE 4",
         series="Baureihe 412",
+        subseries_by_section=(
+            ("Baureihe 412.0", "Baureihe 412 lang"),
+            ("Baureihe 412.2", "Baureihe 412 kurz"),
+            ("Baureihe 412.4", "Baureihe 412 lang"),
+        ),
     ),
     Source(
         "br-403",
@@ -151,6 +157,7 @@ SEMANTIC_FIELDS = (
     "category",
     "vehicle_type",
     "series",
+    "subseries",
     "train_number",
     "cars",
     "location",
@@ -750,6 +757,7 @@ def merge_source_records(
     enrich_fields = (
         "vehicle_type",
         "series",
+        "subseries",
         "cars",
         "location",
         "named_on",
@@ -873,6 +881,7 @@ def make_record(
     date_range: str | None = None,
     location: str | None = None,
     series_text: str | None = None,
+    subseries: str | None = None,
     train_number: str | None = None,
     train_and_cars: str | None = None,
     cars: str | None = None,
@@ -929,7 +938,7 @@ def make_record(
     id_name = name or "triebzug"
     id_train = train_number if name else normalized_train
     id_from = valid_from if name else None
-    return {
+    record = {
         "id": stable_id(
             section_key,
             id_name,
@@ -944,6 +953,7 @@ def make_record(
         "category": category,
         "vehicle_type": vehicle_type,
         "series": series,
+        "subseries": subseries,
         "train_number": normalized_train or None,
         "cars": clean_text(cars or "") or None,
         "location": clean_text(location or "") or None,
@@ -958,6 +968,9 @@ def make_record(
         "source_revision": None,
         "source_timestamp": None,
     }
+    if not record["subseries"]:
+        record.pop("subseries")
+    return record
 
 
 def find_section(table: Tag) -> tuple[str, str]:
@@ -1074,6 +1087,14 @@ def parse_vehicle_table(
         section_series = re.search(r"Baureihe\s+\d+", section)
         if section_series:
             series = clean_text(section_series.group(0))
+    subseries = next(
+        (
+            label
+            for prefix, label in source.subseries_by_section
+            if section.startswith(prefix)
+        ),
+        None,
+    )
 
     records: list[dict[str, Any]] = []
     for row_index, row in enumerate(rows, start=2):
@@ -1131,6 +1152,7 @@ def parse_vehicle_table(
                 train_number=train_number,
                 vehicle_type=source.vehicle_type,
                 series_text=series,
+                subseries=subseries,
                 explicit_valid_from=valid_from,
                 explicit_valid_to=valid_to,
                 remark=remark,
@@ -1239,6 +1261,7 @@ def merge_records(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
         for field in (
             "vehicle_type",
             "series",
+            "subseries",
             "train_number",
             "cars",
             "location",

@@ -83,6 +83,7 @@
       record.train_number,
       record.vehicle_type,
       record.series,
+      record.subseries,
       record.location,
       record.cars,
       record.remark,
@@ -196,7 +197,9 @@
 
     var facts = document.createElement("dl");
     facts.className = "facts";
-    var vehicle = [record.vehicle_type, record.series].filter(Boolean).join(" · ");
+    var vehicle = [record.vehicle_type, record.subseries || record.series]
+      .filter(Boolean)
+      .join(" · ");
     addFact(facts, "Fahrzeug", vehicle || "Typ nicht in der Quelle angegeben");
     addFact(facts, "Triebzug", record.train_number ? "Triebzug " + record.train_number : "nicht angegeben");
     addFact(facts, "Beschriftung", record.cars);

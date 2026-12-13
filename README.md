@@ -41,7 +41,8 @@ make clean
 1. `scripts/fetch_wikipedia.py` calls the MediaWiki API for each page in its fixed `SOURCES`
    registry (the main list plus per-Baureihe pages), parses rendered tables by header labels,
    includes unnamed train-number rows, enriches/merges records, derives
-   current/former/internal status, and diffs the normalized records against the committed dataset.
+   current/former/internal status and ICE 4 lang/kurz subseries, and diffs the normalized records
+   against the committed dataset.
 2. New semantic changes are appended to `data/changelog.json`. Each record keeps the source page
    and revision it came from; `data/source.json` stores the full source list.
 3. `scripts/build_html.py` embeds the data, changelog, CSS, and JS into `dist/index.html`, adds the

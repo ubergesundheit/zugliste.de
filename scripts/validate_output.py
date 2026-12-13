@@ -119,6 +119,14 @@ def main() -> int:
             all(record.get("source_page") and record.get("source_revision") for record in records),
             "embedded dataset contains records without source provenance",
         )
+        require(
+            all(
+                record.get("subseries")
+                for record in records
+                if record.get("vehicle_type") == "ICE 4"
+            ),
+            "ICE 4 records are missing lang/kurz subseries labels",
+        )
         series_links = payload.get("series_links") or {}
         require(
             all(

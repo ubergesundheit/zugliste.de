@@ -146,6 +146,24 @@ def test_last_service_and_withdrawal_sections_mark_former_names():
     assert record["valid_to"] == "2025-06-11"
 
 
+def test_ice4_sections_add_lang_and_kurz_subseries():
+    ice4 = source(
+        vehicle_type="ICE 4",
+        series="Baureihe 412",
+        subseries_by_section=(
+            ("Baureihe 412.0", "Baureihe 412 lang"),
+            ("Baureihe 412.2", "Baureihe 412 kurz"),
+            ("Baureihe 412.4", "Baureihe 412 lang"),
+        ),
+    )
+
+    long = parse_table("Baureihe_412.0", ice4)
+    short = parse_table("Baureihe_412.2", ice4)
+
+    assert long["Martin Luther"]["subseries"] == "Baureihe 412 lang"
+    assert short["Biosphärengebiet Schwäbische Alb"]["subseries"] == "Baureihe 412 kurz"
+
+
 def test_baureihe_408_uses_ice_3_neo_label():
     record = fw.make_record(
         name="Christmas Train",
@@ -207,11 +225,12 @@ def test_merge_source_records_treats_short_names_as_variants_of_same_train():
     )
     candidate = fw.make_record(
         name="Homburg",
-        section="ICE 4",
-        section_key="ICE_4",
+        section="Baureihe 412.2",
+        section_key="Baureihe_412.2",
         category="gemeinde",
         train_number="9224",
         vehicle_type="ICE 4",
+        subseries="Baureihe 412 kurz",
         used_ids=used,
     )
     assert main is not None and candidate is not None
@@ -221,6 +240,8 @@ def test_merge_source_records_treats_short_names_as_variants_of_same_train():
     assert len(merged) == 1
     assert merged[0]["name"] == "Homburg/Saar"
     assert merged[0]["vehicle_type"] == "ICE 4"
+    assert merged[0]["subseries"] == "Baureihe 412 kurz"
+
 
 def test_merge_source_records_matches_4710_and_710_same_name_and_series():
     used = set()

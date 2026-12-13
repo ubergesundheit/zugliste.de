@@ -343,3 +343,25 @@ the notice, phrase, and link in `make check` and the output tests.
 repository remains linked in the footer and commit history. Affected files:
 `templates/index.html`, `templates/styles.css`, `scripts/validate_output.py`, `tests/test_output.py`,
 `AGENTS.md`, `plan.md`, `README.md`.
+
+---
+
+## ADR-0016: Show ICE 4 lang/kurz subseries
+
+- Date: 2026-12-13
+- Status: Accepted
+- Supersedes: none
+
+**Context:** Every ICE 4 card displayed only `Baureihe 412`, although the ICE 4 page separates the
+12/13-car long variants (`412.0`, `412.4`) from the 7-car short variant (`412.2`). Users asked to
+show these sub-Baureihen.
+
+**Decision:** Add an optional `subseries` field. Derive `Baureihe 412 lang` from sections
+`Baureihe 412.0`/`412.4` and `Baureihe 412 kurz` from `Baureihe 412.2`, then enrich matching
+main-list records. Display `subseries` in place of the generic series label on ICE 4 cards and
+include it in search. Keep `series` as `Baureihe 412` for the Baureihe Wikipedia link.
+
+**Consequences:** All ICE 4 records carry a lang/kurz label and the first data update records them
+in the changelog. Validation requires every ICE 4 record to have a subseries. Affected files:
+`scripts/fetch_wikipedia.py`, `scripts/validate_output.py`, `templates/app.js`, tests, fixtures,
+`AGENTS.md`, `plan.md`, `README.md`, `data/*.json`.

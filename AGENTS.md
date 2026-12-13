@@ -150,6 +150,8 @@ Do not add a backend, database, CDN, or client-side framework.
 - Include loading-free empty states and a “no results” state.
 - Show all records with status badges by default; provide a toggle to hide former/internal entries.
 - Render unnamed trains as “Triebzug <Nummer>” and link every card to its Baureihe Wikipedia page.
+- Show the ICE 4 `subseries` (`Baureihe 412 lang`/`Baureihe 412 kurz`) in place of the generic
+  `Baureihe 412` label when present; keep search covering both labels.
 - Show a prominent header disclaimer that this is a KI-generiertes Hobbyprojekt (“AI Slop”), not an
   official DB service, with a GitHub repository link.
 - Show the semantic data changelog; link the GitHub repository and its commit history from the
@@ -184,6 +186,8 @@ Do not add a backend, database, CDN, or client-side framework.
 - Per-record provenance is mandatory: `source_page`, `source_revision`, `source_timestamp`, and
   `source_anchor`. Merged records keep the primary/main provenance.
 - Use `ICE 3 Neo` as `vehicle_type` for `Baureihe 408`; keep the series as `Baureihe 408`.
+- ICE 4 records carry `subseries`: `Baureihe 412 lang` for 412.0/412.4 and `Baureihe 412 kurz`
+  for 412.2, derived from the ICE 4 section and enriched into main-list records.
 - Categories: `gemeinde`, `region`, `ice-td`, `ehemalig`, `unbenannt`. Status: `current`, `former`,
   `internal`.
 - Unnamed rows are first-class records: `name: null`, category `unbenannt`, searchable by

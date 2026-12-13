@@ -179,6 +179,9 @@ Ignore the large `Positionskarte` maps: they duplicate the tables and are noisy 
   links are rendered as normal outbound links and are not fetched at runtime.
 - Use Baureihe 406 `Letzter Einsatz` as `valid_to` when a name has no end date. Use the
   `Baureihe 415` section's retirement date for ICE-T records. Do not hard-code those dates.
+- Derive the ICE 4 `subseries` from the `Baureihe 412.0`/`412.2`/`412.4` section: 412.0 and 412.4
+  are `Baureihe 412 lang`, 412.2 is `Baureihe 412 kurz`. Enrich matching main-list records; keep
+  `series` as `Baureihe 412` for the Baureihe link.
 - Derive `series` from the section heading only where the table does not carry it (ICE T).
 - Strip footnote markers and calendar/date templates that render as extra text.
 - Treat empty `–` locations as `null`.

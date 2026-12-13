@@ -116,6 +116,8 @@ def test_build_and_validate_single_file(tmp_path, monkeypatch):
     assert "https://de.wikipedia.org/wiki/ICE_4" in html
     assert "https://github.com/ubergesundheit/zugliste.de" in html
     assert "https://github.com/ubergesundheit/zugliste.de/commits/main" in html
+    assert "AI Slop" in html
+    assert 'class="ai-slop"' in html
     assert (dist_dir / "CNAME").read_text(encoding="utf-8").strip() == "zugliste.de"
     assert (dist_dir / ".nojekyll").exists()
 

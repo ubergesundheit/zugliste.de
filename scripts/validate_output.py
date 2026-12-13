@@ -141,6 +141,13 @@ def main() -> int:
         require("Keine Cookies" in html, "missing privacy/runtime note")
         require(REPOSITORY_URL in html, "missing GitHub repository link")
         require(COMMITS_URL in html, "missing GitHub commit-history link")
+        ai_notice = soup.select_one(".ai-slop")
+        require(ai_notice is not None, "missing AI-generated-project disclaimer")
+        require("AI Slop" in ai_notice.get_text(), "AI disclaimer does not say AI Slop")
+        require(
+            ai_notice.find("a", href=REPOSITORY_URL) is not None,
+            "AI disclaimer is missing the GitHub repository link",
+        )
 
         require(CNAME.exists(), "dist/CNAME does not exist")
         require(CNAME.read_text(encoding="utf-8").strip() == "zugliste.de", "CNAME is incorrect")

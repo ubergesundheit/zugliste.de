@@ -319,6 +319,8 @@ Deduplicate:
   - Wikipedia revision,
   - added / removed / changed counts,
   - affected names (complete lists).
+- The header states prominently that the page is a KI-generiertes Hobbyprojekt (“AI Slop”), not an
+  official DB service, and links the GitHub repository.
 - The changelog remains the semantic data history. Link its intro to the repository's GitHub commit
   history, and repeat repository plus commit-history links in the footer. Do not fetch git history
   at runtime or build time.

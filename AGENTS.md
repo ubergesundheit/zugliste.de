@@ -133,8 +133,8 @@ Do not add a backend, database, CDN, or client-side framework.
   rowspans, duplicate names, unnamed train rows, and malformed rows.
 - Changelog tests must cover added, removed, changed, no-op, and suspicious bulk changes.
 - Output tests must assert: one HTML file, no external subresources, embedded data/changelog,
-  source link, license link, repository/commit links, unnamed records, Baureihe links, and safely
-  escaped JSON.
+  source link, license link, repository/commit links, AI-Slop disclaimer, unnamed records,
+  Baureihe links, and safely escaped JSON.
 
 ---
 
@@ -150,6 +150,8 @@ Do not add a backend, database, CDN, or client-side framework.
 - Include loading-free empty states and a “no results” state.
 - Show all records with status badges by default; provide a toggle to hide former/internal entries.
 - Render unnamed trains as “Triebzug <Nummer>” and link every card to its Baureihe Wikipedia page.
+- Show a prominent header disclaimer that this is a KI-generiertes Hobbyprojekt (“AI Slop”), not an
+  official DB service, with a GitHub repository link.
 - Show the semantic data changelog; link the GitHub repository and its commit history from the
   changelog intro and footer. Do not fetch commits at runtime.
 - Support `?q=` deep links via `history.replaceState`.

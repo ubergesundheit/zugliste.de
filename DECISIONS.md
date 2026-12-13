@@ -322,3 +322,24 @@ of rebasing conflicting generated data.
 describe the last semantic data change. Rejected pushes rebuild deterministically from the latest
 remote data. Affected files: `scripts/fetch_wikipedia.py`, `tests/test_changelog.py`,
 `.github/workflows/update-and-deploy.yml`, `AGENTS.md`, `plan.md`, `README.md`.
+
+---
+
+## ADR-0015: Label the site as AI-generated and link the repository in the header
+
+- Date: 2026-12-13
+- Status: Accepted
+- Supersedes: none
+
+**Context:** The page already linked the GitHub repository in the footer, but did not clearly state
+that it is an AI-generated hobby project. The user asked for an explicit “AI Slop” disclosure and a
+visible repository link.
+
+**Decision:** Add a prominent header notice labeled “AI Slop” stating that this is a KI-generiertes
+Hobbyprojekt, not an official Deutsche Bahn service, with a link to the GitHub repository. Validate
+the notice, phrase, and link in `make check` and the output tests.
+
+**Consequences:** The project’s origin and unofficial status are visible before search. The
+repository remains linked in the footer and commit history. Affected files:
+`templates/index.html`, `templates/styles.css`, `scripts/validate_output.py`, `tests/test_output.py`,
+`AGENTS.md`, `plan.md`, `README.md`.

@@ -118,6 +118,24 @@ h1 {
   letter-spacing: -0.045em;
 }
 
+.ai-slop {
+  max-width: 58ch;
+  margin: 0.9rem 0 0;
+  padding: 0.8rem 0.95rem;
+  border: 1px solid var(--warning);
+  border-inline-start: 5px solid var(--warning);
+  border-radius: var(--radius-small);
+  background: var(--warning-soft);
+  color: var(--text);
+  font-size: 0.94rem;
+}
+
+.ai-slop strong {
+  color: var(--warning);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
 .lede {
   max-width: 58ch;
   margin: 0.85rem 0 1.5rem;

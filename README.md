@@ -13,7 +13,8 @@ only opened when a user clicks them.
 Source code and commit history are at
 [github.com/ubergesundheit/zugliste.de](https://github.com/ubergesundheit/zugliste.de). The page
 keeps its semantic data changelog and links to the repository commit history; it does not fetch git
-history at runtime.
+history at runtime. A prominent header disclaimer identifies the site as a KI-generiertes
+Hobbyprojekt (“AI Slop”), not an official DB service, and links the repository.
 
 Architecture decisions are recorded in the append-only [`DECISIONS.md`](DECISIONS.md).
 

@@ -457,7 +457,8 @@ Expected usage:
 
 - First run: `uv sync --frozen && make git-check`
 - Local development: `make update && make serve`
-- CI: `uv sync --frozen && make test && make update && make check`
+- CI update/deploy: `uv sync --frozen && make test && make update && make check`
+- CI PR dry run: `uv sync --frozen && make test && make build && make check`
 - `make fetch` must be network-only; all other targets must work offline from committed data.
 - `make build` must work without network access.
 - `make check` fails if the output contains external subresources, missing data, or missing
@@ -472,6 +473,7 @@ Expected usage:
 - `schedule`: daily, e.g. `17 4 * * *` (UTC) — low-traffic time, one polite source fetch.
 - `workflow_dispatch`: manual refresh.
 - `push` to `main`, ignoring `data/**` and `dist/**` to avoid loops from bot commits.
+- `pull_request` runs the separate dry-run workflow only; it does not fetch, commit, or deploy.
 
 ### 8.2 Permissions and concurrency
 
@@ -504,6 +506,13 @@ concurrency:
 10. Deploy with `actions/deploy-pages` in a `github-pages` environment.
 
 If any step before deployment fails, nothing is published; the previous site stays live.
+
+### 8.3.1 Pull-request dry run
+
+`.github/workflows/pr-dry-run.yml` runs on every pull request with `contents: read`. It checks out
+with `actions/checkout@v6`, verifies the SHA-256 object format, installs frozen dependencies, then
+runs `make test`, `make build`, and `make check` from committed data. It never calls `make fetch`,
+writes back data, or deploys.
 
 ### 8.4 GitHub Pages configuration (one-time, manual)
 

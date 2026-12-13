@@ -365,3 +365,24 @@ include it in search. Keep `series` as `Baureihe 412` for the Baureihe Wikipedia
 in the changelog. Validation requires every ICE 4 record to have a subseries. Affected files:
 `scripts/fetch_wikipedia.py`, `scripts/validate_output.py`, `templates/app.js`, tests, fixtures,
 `AGENTS.md`, `plan.md`, `README.md`, `data/*.json`.
+
+---
+
+## ADR-0017: Add an offline PR dry-run workflow
+
+- Date: 2026-12-13
+- Status: Accepted
+- Supersedes: none
+
+**Context:** Pull requests had no GitHub Actions check. Running the update-and-deploy workflow for
+PRs would fetch live data and require write/Pages permissions, which is unnecessary and unsafe for
+fork contributions.
+
+**Decision:** Add `.github/workflows/pr-dry-run.yml` with a `pull_request` trigger and
+`contents: read` only. It uses `actions/checkout@v6`, verifies the SHA-256 repository, installs
+frozen dependencies, and runs `make test`, `make build`, and `make check` from committed data. It
+never fetches, commits, uploads an artifact, or deploys.
+
+**Consequences:** PRs get fast, deterministic validation without network data or write access.
+Deployment and data updates remain confined to the scheduled/manual workflow. Affected files:
+`.github/workflows/pr-dry-run.yml`, `AGENTS.md`, `plan.md`, `README.md`.

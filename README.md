@@ -61,6 +61,9 @@ The workflow is `.github/workflows/update-and-deploy.yml`. It checks out with
 `uv sync --frozen`, and then runs tests, fetch, build, and validation daily at 04:17 UTC, on manual
 dispatch, and on pushes to `main` that do not only touch `data/` or `dist/`.
 
+Pull requests run `.github/workflows/pr-dry-run.yml`: an offline test/build/check dry run with
+read-only permissions. It does not fetch data, commit changes, or deploy.
+
 One-time repository setup:
 
 - Create the GitHub repository with **SHA-256** as its hash algorithm (GitHub cannot convert or

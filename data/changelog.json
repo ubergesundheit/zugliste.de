@@ -598,6 +598,26 @@
       "source_revision": 273153368,
       "source_timestamp": "2026-12-18T09:04:05Z",
       "summary": "1 hinzugefügt, 1 entfernt."
+    },
+    {
+      "added": [
+        "Hamm (Westf.) · 8018 · ICE 3 Neo"
+      ],
+      "changed": [],
+      "changed_at": "2026-12-19T14:14:38Z",
+      "counts": {
+        "added": 1,
+        "changed": 0,
+        "removed": 1,
+        "total": 637
+      },
+      "initial": false,
+      "removed": [
+        "Triebzug 8018 · 8018 · ICE 3 Neo"
+      ],
+      "source_revision": 273191078,
+      "source_timestamp": "2026-12-19T13:58:54Z",
+      "summary": "1 hinzugefügt, 1 entfernt."
     }
   ]
 }

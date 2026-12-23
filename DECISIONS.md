@@ -499,3 +499,22 @@ registered Wikipedia vehicle articles and are maintained alongside `SERIES_LINKS
 specifications and card labels. Affected files: `scripts/build_html.py`,
 `scripts/validate_output.py`, `templates/app.js`, `tests/test_output.py`, `plan.md`,
 `AGENTS.md`, `DECISIONS.md`.
+
+---
+
+## ADR-0022: Plain train number in the “Triebzug” card fact
+
+- Date: 2026-12-23
+- Status: Accepted
+- Supersedes: none
+
+**Context:** A human edit to `templates/app.js` removed the redundant “Triebzug ” prefix from the
+“Triebzug” card fact value (`addFact(facts, "Triebzug", record.train_number ? record.train_number : "nicht angegeben")`).
+The dt label already reads “Triebzug”, and only unnamed card headings use “Triebzug <Nummer>”.
+
+**Decision:** Keep the “Triebzug” fact value as the bare train number (or “nicht angegeben”)
+instead of “Triebzug <Nummer>”, and document this in `AGENTS.md` and `plan.md` so future agents do
+not reintroduce the prefix.
+
+**Consequences:** Card facts avoid duplicated wording; the unnamed-card heading convention from
+ADR-0003 is unchanged. Affected files: `templates/app.js`, `AGENTS.md`, `plan.md`, `DECISIONS.md`.

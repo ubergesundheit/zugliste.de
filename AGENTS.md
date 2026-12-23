@@ -160,7 +160,10 @@ Do not add a backend, database, CDN, or client-side framework.
   first.
 - Include loading-free empty states and a “no results” state.
 - Show all records with status badges by default; provide a toggle to hide former/internal entries.
-- Render unnamed trains as “Triebzug <Nummer>” and link every card to its Baureihe Wikipedia page.
+- Render unnamed trains as “Triebzug <Nummer>” in the card heading and link every card to its
+  Baureihe Wikipedia page.
+- In the “Triebzug” fact show only the plain train number (or “nicht angegeben”), without
+  repeating the “Triebzug ” prefix that the label already provides.
 - Show the fact “Baureihe” (not “Fahrzeug”) including the vmax in km/h, plus a “Hersteller” fact,
   using the build-time `SERIES_DETAILS` map embedded as `series_details` in the payload; include
   those labels in search.

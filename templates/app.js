@@ -235,7 +235,7 @@
     ].filter(Boolean).join(" · ");
     addFact(facts, "Baureihe", baureihe || "Typ nicht in der Quelle angegeben");
     addFact(facts, "Hersteller", detail.hersteller);
-    addFact(facts, "Triebzug", record.train_number ? "Triebzug " + record.train_number : "nicht angegeben");
+    addFact(facts, "Triebzug", record.train_number ? record.train_number : "nicht angegeben");
     addFact(facts, "Beschriftung", record.cars);
     addFact(facts, "Taufe", [record.location, formatDate(record.named_on)].filter(Boolean).join(" · "));
     addFact(facts, "Zeitraum", formatRange(record));

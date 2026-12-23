@@ -295,9 +295,10 @@ Deduplicate:
 - Compact data date in the header links to the full `Datenstand` section.
 - Live result list below the input; filters remain reachable with one hand.
 - Result cards show the name (or “Triebzug <Nummer>”) first, then “Baureihe” (type, Baureihe or
-  ICE 4 subseries, and vmax in km/h), “Hersteller”, train number, cars, location, date range,
-  “Einordnung” only for internal names, status, remark, and links to the source and Baureihe
-  article. Build-time `SERIES_DETAILS` (`series_details` in the payload) provides Wikipedia-sourced
+  ICE 4 subseries, and vmax in km/h), “Hersteller”, “Triebzug” with the plain train number (no
+  repeated “Triebzug ” prefix), cars, location, date range, “Einordnung” only for internal names,
+  status, remark, and links to the source and Baureihe article. Build-time `SERIES_DETAILS`
+  (`series_details` in the payload) provides Wikipedia-sourced
   Baureihe/vmax/manufacturer values, distinguishing IC2 Twindexx (160 km/h) from KISS (200 km/h)
   by train number and supplying `Baureihe 605` for ICE TD/ICE-TD records.
 - “Datenstand” and “Änderungsverlauf” sections at the end.

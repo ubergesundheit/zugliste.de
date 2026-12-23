@@ -243,13 +243,17 @@ Workflow: `.github/workflows/update-and-deploy.yml`
 - Steps: `actions/checkout@v7` → verify SHA-256 format → `astral-sh/setup-uv` →
   `uv sync --frozen` → `make test` → `make update` → `make check` →
   commit `data/` only if changed (`[skip ci]`, bot identity, no force-push) →
-  upload `dist/` artifact → deploy Pages.
+  upload `dist/` artifact → deploy Pages → verify the deployed root serves the app.
 - Never commit `dist/`. Never force-push. On a rejected data push, reset to `origin/main`, rerun
   `make update` and `make check`, and retry up to three times. Do not rebase conflicting generated
   data.
 - Do not let bot data commits re-trigger the build loop.
 - Custom domain: `zugliste.de`; `dist/CNAME` contains the domain; `dist/.nojekyll` exists.
 - GitHub Pages source is **GitHub Actions** with Enforce HTTPS. DNS is managed outside the repo.
+- If the custom domain is configured without DNS, GitHub serves an empty root at the project URL.
+  Remove the custom domain in Settings → Pages until DNS exists, or configure the A/AAAA records.
+  The deploy job verifies the root and fails with this guidance; Actions ignores `dist/CNAME` for
+  the custom-domain setting.
 - The repository uses Git's SHA-256 object format. Use Git 2.30+ and `actions/checkout` 6.0.3+
   (SHA-256 support). Never assume 40-character object IDs. The GitHub repository must be created
   with `hash_algorithm=sha256`; SHA-1 and SHA-256 histories cannot be mixed or converted in place.

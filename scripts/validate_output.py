@@ -89,6 +89,7 @@ def main() -> int:
         require(csp is not None, "missing Content-Security-Policy meta tag")
         require("connect-src 'none'" in (csp.get("content") or ""), "CSP does not block connections")
 
+        require(soup.find(id="search-form") is not None, "missing search form")
         require(soup.find("input", attrs={"id": "q"}) is not None, "missing search input")
         require(soup.find(id="results") is not None, "missing results container")
         require(soup.find(id="changelog") is not None, "missing changelog section")

@@ -73,6 +73,11 @@ One-time repository setup:
 - DNS: point the apex domain at GitHub Pages (A/AAAA records); optional `www` CNAME to
   `<owner>.github.io`
 
+After each deploy the workflow fetches the deployed root and fails if it is empty or lacks the app
+markup. This catches a custom domain that is configured in Pages but has no DNS; remove the custom
+domain or configure DNS before re-running. GitHub Actions ignores `dist/CNAME` for the Pages custom
+domain setting.
+
 ## Attribution
 
 Data derived from Wikipedia, licensed under

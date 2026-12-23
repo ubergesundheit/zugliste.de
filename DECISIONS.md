@@ -409,3 +409,27 @@ combined pins. Update documentation for the Python 3.15 pin, the new GitHub Acti
 and no stale branch deletions. CI uses Python 3.15 while the project remains compatible with 3.12+.
 Affected files: `.github/workflows/*.yml`, `.python-version`, `pyproject.toml`, `uv.lock`,
 `renovate.json`, `AGENTS.md`, `plan.md`, `README.md`, `DECISIONS.md`.
+
+---
+
+## ADR-0019: Verify the deployed root after Pages deployment
+
+- Date: 2026-12-14
+- Status: Accepted
+- Supersedes: none
+
+**Context:** The temporary project URL returned an empty `200` response while
+`https://ubergesundheit.github.io/zugliste.de/index.html` served the complete app. The repository
+still had `zugliste.de` configured as the Pages custom domain, but the domain returned NXDOMAIN.
+The workflow reported a successful deploy, so the broken root went unnoticed.
+
+**Decision:** Add a post-deploy step that fetches the `page_url` output, retries with a short
+backoff, and fails unless the root returns a non-empty body containing the app's
+`id="search-form"` marker. The failure message tells operators to configure DNS or remove the
+custom domain.
+
+**Consequences:** Empty or unreachable roots now fail the deployment workflow instead of silently
+publishing a blank page. A custom domain without DNS must be fixed in GitHub Pages settings or DNS;
+the repository cannot clear it because `GITHUB_TOKEN` cannot administer Pages settings. Affected
+files: `.github/workflows/update-and-deploy.yml`, `scripts/validate_output.py`, `AGENTS.md`,
+`plan.md`, `README.md`, `DECISIONS.md`.

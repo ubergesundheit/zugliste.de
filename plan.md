@@ -529,6 +529,9 @@ writes back data, or deploys.
     `2606:50c0:8002::153`, `2606:50c0:8003::153`.
   - Optional `www.zugliste.de`: CNAME to `<owner>.github.io`.
 - `dist/CNAME` contains `zugliste.de`; `dist/.nojekyll` is empty.
+- The deploy job fetches the deployed root and fails if it returns an empty response or lacks the
+  app markup. With Actions deployment, `dist/CNAME` does not configure the custom domain; set it in
+  Pages and configure DNS, or leave it unset.
 - Verify after first deploy: HTTPS, canonical URL, no mixed content, DNS propagation.
 
 ---
@@ -544,8 +547,9 @@ writes back data, or deploys.
   duplicate names, and unnamed-to-named merging.
 - Changelog tests: added / removed / changed / no change / suspicious bulk change.
 - Build tests: output is one HTML file; no external subresources; data and changelog present;
-  source, license, repository, commit-history, unnamed-record, and Baureihe links present; JSON
-  embedding is safely escaped.
+  source, license, repository, commit-history, unnamed-record, and Baureihe links present; the
+  search-form marker used by the post-deploy root check is present; JSON embedding is safely
+  escaped.
 - Python formatting/linting (e.g. `ruff`) and type hints where practical.
 - Optional HTML validation (`html5validator` or a lightweight checker) in CI.
 

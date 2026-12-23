@@ -104,8 +104,95 @@ SERIES_LINKS = {
     },
     "ICE L": {"label": "ICE L", "url": "https://de.wikipedia.org/wiki/ICE_L"},
     "IC2": {
-        "label": "Intercity 2",
+        "label": "Intercity 2 (Twindexx / KISS)",
         "url": "https://de.wikipedia.org/wiki/Intercity_2_(Deutsche_Bahn)",
+    },
+}
+
+_ICE_1 = {
+    "baureihe": "Baureihe 401",
+    "vmax": "280 km/h",
+    "hersteller": "AEG, ABB, Henschel, Krauss-Maffei, Krupp, Siemens u. a.",
+}
+_ICE_2 = {
+    "baureihe": "Baureihe 402",
+    "vmax": "280 km/h",
+    "hersteller": "Siemens, Adtranz u. a.",
+}
+_ICE_3 = {
+    "baureihe": "Baureihe 403",
+    "vmax": "330 km/h",
+    "hersteller": "Siemens, Bombardier",
+}
+_ICE_3M = {
+    "baureihe": "Baureihe 406",
+    "vmax": "330 km/h (~) · 220 km/h (=)",
+    "hersteller": "Siemens, Bombardier",
+}
+_ICE_3_VELARO_D = {
+    "baureihe": "Baureihe 407",
+    "vmax": "320 km/h (~) · 200 km/h (=)",
+    "hersteller": "Siemens",
+}
+_ICE_3_NEO = {
+    "baureihe": "Baureihe 408",
+    "vmax": "320 km/h (~) · 200 km/h (=)",
+    "hersteller": "Siemens",
+}
+_ICE_T = {
+    "vmax": "230 km/h",
+    "hersteller": "Siemens, Bombardier, Alstom",
+}
+_ICE_4 = {
+    "baureihe": "Baureihe 412",
+    "vmax": "265 km/h (412.0/412.4) · 250 km/h (412.2)",
+    "hersteller": "Siemens Mobility, Bombardier",
+}
+_ICE_TD = {
+    "baureihe": "Baureihe 605",
+    "vmax": "200 km/h",
+    "hersteller": "Siemens Verkehrstechnik, Bombardier",
+}
+_ICE_L = {
+    "baureihe": "Baureihe 105",
+    "vmax": "230 km/h",
+    "hersteller": "Talgo",
+}
+
+SERIES_DETAILS: dict[str, dict[str, str]] = {
+    "Baureihe 401": _ICE_1,
+    "ICE 1": _ICE_1,
+    "Baureihe 402": _ICE_2,
+    "ICE 2": _ICE_2,
+    "Baureihe 403": _ICE_3,
+    "ICE 3": _ICE_3,
+    "Baureihe 406": _ICE_3M,
+    "ICE 3M": _ICE_3M,
+    "ICE 3MF": _ICE_3M,
+    "Baureihe 407": _ICE_3_VELARO_D,
+    "ICE 3 Velaro D": _ICE_3_VELARO_D,
+    "Baureihe 408": _ICE_3_NEO,
+    "ICE 3 Neo": _ICE_3_NEO,
+    "Baureihe 411": {"baureihe": "Baureihe 411", **_ICE_T},
+    "Baureihe 415": {"baureihe": "Baureihe 415", **_ICE_T},
+    "ICE T": _ICE_T,
+    "Baureihe 412": _ICE_4,
+    "Baureihe 412 lang": {"vmax": "265 km/h"},
+    "Baureihe 412 kurz": {"vmax": "250 km/h"},
+    "ICE 4": _ICE_4,
+    "Baureihe 605": _ICE_TD,
+    "ICE TD": _ICE_TD,
+    "ICE-TD": _ICE_TD,
+    "ICE L": _ICE_L,
+    "IC2-Twindexx": {
+        "baureihe": "Bombardier Twindexx Vario",
+        "vmax": "160 km/h",
+        "hersteller": "Bombardier Transportation",
+    },
+    "IC2-KISS": {
+        "baureihe": "Stadler KISS",
+        "vmax": "200 km/h",
+        "hersteller": "Stadler Rail",
     },
 }
 
@@ -302,6 +389,7 @@ def main() -> int:
         },
         "records": embedded_records,
         "series_links": SERIES_LINKS,
+        "series_details": SERIES_DETAILS,
     }
 
     changelog_html = render_changelog(entries)

@@ -234,6 +234,60 @@ def main() -> int:
             ),
             "embedded dataset contains records without a Baureihe link",
         )
+        series_details = payload.get("series_details") or {}
+        require(
+            all(
+                key in series_details
+                for key in (
+                    "Baureihe 401",
+                    "Baureihe 402",
+                    "Baureihe 403",
+                    "Baureihe 406",
+                    "Baureihe 407",
+                    "Baureihe 408",
+                    "Baureihe 411",
+                    "Baureihe 412",
+                    "Baureihe 412 lang",
+                    "Baureihe 412 kurz",
+                    "Baureihe 415",
+                    "Baureihe 605",
+                    "ICE TD",
+                    "ICE L",
+                    "IC2-Twindexx",
+                    "IC2-KISS",
+                )
+            ),
+            "embedded dataset lacks Baureihe specifications",
+        )
+        require(
+            all(
+                "km/h" in spec["vmax"]
+                for spec in series_details.values()
+                if spec.get("vmax")
+            ),
+            "Baureihe specification has an invalid vmax",
+        )
+        require(
+            all(
+                spec.get("vmax") and spec.get("hersteller")
+                for spec in series_details.values()
+                if spec.get("baureihe")
+            ),
+            "Baureihe specification is missing vmax or Hersteller",
+        )
+        require(
+            'addFact(facts, "Baureihe"' in html
+            and 'addFact(facts, "Hersteller"' in html
+            and 'addFact(facts, "Fahrzeug"' not in html,
+            "card facts do not show Baureihe and Hersteller",
+        )
+        require(
+            "Twindexx" in html
+            and "KISS" in html
+            and "Baureihe 605" in html
+            and 'if (status === "internal")' in html,
+            "card metadata or internal-only Einordnung is missing",
+        )
         sources = (payload.get("source") or {}).get("sources") or []
         require(bool(sources), "embedded dataset has no source list")
 

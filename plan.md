@@ -294,8 +294,12 @@ Deduplicate:
 - Large search input (`type="search"`, `inputmode="search"`, `autocomplete="off"`).
 - Compact data date in the header links to the full `Datenstand` section.
 - Live result list below the input; filters remain reachable with one hand.
-- Result cards show the name (or “Triebzug <Nummer>”) first, then type, series, train number,
-  location, date range, status, remark, and links to the source and Baureihe article.
+- Result cards show the name (or “Triebzug <Nummer>”) first, then “Baureihe” (type, Baureihe or
+  ICE 4 subseries, and vmax in km/h), “Hersteller”, train number, cars, location, date range,
+  “Einordnung” only for internal names, status, remark, and links to the source and Baureihe
+  article. Build-time `SERIES_DETAILS` (`series_details` in the payload) provides Wikipedia-sourced
+  Baureihe/vmax/manufacturer values, distinguishing IC2 Twindexx (160 km/h) from KISS (200 km/h)
+  by train number and supplying `Baureihe 605` for ICE TD/ICE-TD records.
 - “Datenstand” and “Änderungsverlauf” sections at the end.
 - Footer with source link and license attribution.
 
@@ -309,7 +313,8 @@ Deduplicate:
 
 - Filter as the user types (debounced ~80–120 ms), no network requests.
 - Case-insensitive, diacritic-insensitive matching.
-- Match name, normalized name variants, train number, series, and type.
+- Match name, normalized name variants, train number, series, type, Baureihe/variant labels,
+  vmax, and Hersteller.
 - Prefix matches rank above substring matches; exact name and exact train-number matches rank first.
 - Show a result count and an empty state with suggestions.
 - Default: all records are shown with status badges. A toggle hides former and internal entries.

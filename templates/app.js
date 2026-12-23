@@ -76,7 +76,34 @@
     });
   }
 
+  var seriesDetails = payload.series_details || {};
+
+  function seriesDetail(record) {
+    var base = seriesDetails[record.series] || seriesDetails[record.vehicle_type] || {};
+    var specific = null;
+    if (record.vehicle_type === "IC2") {
+      var number = String(record.train_number || "");
+      specific = /^41\d{2}$/.test(number)
+        ? seriesDetails["IC2-KISS"]
+        : seriesDetails["IC2-Twindexx"];
+    } else if (record.subseries && seriesDetails[record.subseries]) {
+      specific = seriesDetails[record.subseries];
+    }
+    if (!specific) {
+      return base;
+    }
+    var merged = {};
+    Object.keys(base).forEach(function (key) {
+      merged[key] = base[key];
+    });
+    Object.keys(specific).forEach(function (key) {
+      merged[key] = specific[key];
+    });
+    return merged;
+  }
+
   var searchable = records.map(function (record, index) {
+    var detail = seriesDetail(record);
     var bits = [
       record.name,
       record.name ? null : "Triebzug " + (record.train_number || ""),
@@ -84,6 +111,9 @@
       record.vehicle_type,
       record.series,
       record.subseries,
+      detail.baureihe,
+      detail.vmax,
+      detail.hersteller,
       record.location,
       record.cars,
       record.remark,
@@ -197,15 +227,21 @@
 
     var facts = document.createElement("dl");
     facts.className = "facts";
-    var vehicle = [record.vehicle_type, record.subseries || record.series]
-      .filter(Boolean)
-      .join(" · ");
-    addFact(facts, "Fahrzeug", vehicle || "Typ nicht in der Quelle angegeben");
+    var detail = seriesDetail(record);
+    var baureihe = [
+      record.vehicle_type,
+      record.subseries || detail.baureihe || record.series,
+      detail.vmax
+    ].filter(Boolean).join(" · ");
+    addFact(facts, "Baureihe", baureihe || "Typ nicht in der Quelle angegeben");
+    addFact(facts, "Hersteller", detail.hersteller);
     addFact(facts, "Triebzug", record.train_number ? "Triebzug " + record.train_number : "nicht angegeben");
     addFact(facts, "Beschriftung", record.cars);
     addFact(facts, "Taufe", [record.location, formatDate(record.named_on)].filter(Boolean).join(" · "));
     addFact(facts, "Zeitraum", formatRange(record));
-    addFact(facts, "Einordnung", categoryLabels[record.category] || record.category);
+    if (status === "internal") {
+      addFact(facts, "Einordnung", categoryLabels[record.category] || record.category);
+    }
     card.appendChild(facts);
 
     if (record.remark) {

@@ -470,3 +470,32 @@ links are never fetched automatically. Affected files: `assets/`, `templates/ind
 `templates/app.js`, `templates/manifest.webmanifest`, `templates/sw.js`, `scripts/build_html.py`,
 `scripts/validate_output.py`, `tests/test_output.py`, `plan.md`, `README.md`,
 `AGENTS.md`, `.github/workflows/*.yml`, `DECISIONS.md`.
+
+---
+
+## ADR-0021: Build-time Baureihe specifications for card facts
+
+- Date: 2026-12-23
+- Status: Accepted
+- Supersedes: none
+
+**Context:** Cards previously showed only the scraped `vehicle_type` and `series` under the label
+“Fahrzeug”, leaving out the technical vmax and manufacturer, omitting the Baureihe for ICE TD
+records without a `series` field, and not distinguishing the two IC2 vehicle variants
+(Bombardier Twindexx Vario at 160 km/h vs. Stadler KISS at 200 km/h).
+
+**Decision:** Embed a small static, build-time `series_details` map in the HTML payload with
+Wikipedia-sourced `baureihe`, `vmax` (km/h), and `hersteller` values per Baureihe, keyed by
+`series`/`vehicle_type`; subseries keys refine ICE 4 vmax (265 km/h lang, 250 km/h kurz), and
+IC2 records resolve to Twindexx or KISS by train number (`41xx` = KISS, `28xx`/`48xx`/`49xx` =
+Twindexx). Rename the card fact “Fahrzeug” to “Baureihe”, show its vmax alongside it, add a
+“Hersteller” fact, display `Baureihe 605` for ICE TD/ICE-TD, and show “Einordnung” only for
+internal names (`status === "internal"`). Include the specification labels in client-side search.
+
+**Consequences:** All 637 current records resolve to a Baureihe, vmax, and manufacturer without
+runtime network requests or changes to `data/trains.json`; concrete spec values come from the
+registered Wikipedia vehicle articles and are maintained alongside `SERIES_LINKS` in
+`scripts/build_html.py` rather than scraped daily. `make check` validates the embedded
+specifications and card labels. Affected files: `scripts/build_html.py`,
+`scripts/validate_output.py`, `templates/app.js`, `tests/test_output.py`, `plan.md`,
+`AGENTS.md`, `DECISIONS.md`.

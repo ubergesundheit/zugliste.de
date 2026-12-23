@@ -161,8 +161,15 @@ Do not add a backend, database, CDN, or client-side framework.
 - Include loading-free empty states and a “no results” state.
 - Show all records with status badges by default; provide a toggle to hide former/internal entries.
 - Render unnamed trains as “Triebzug <Nummer>” and link every card to its Baureihe Wikipedia page.
+- Show the fact “Baureihe” (not “Fahrzeug”) including the vmax in km/h, plus a “Hersteller” fact,
+  using the build-time `SERIES_DETAILS` map embedded as `series_details` in the payload; include
+  those labels in search.
 - Show the ICE 4 `subseries` (`Baureihe 412 lang`/`Baureihe 412 kurz`) in place of the generic
   `Baureihe 412` label when present; keep search covering both labels.
+- Resolve IC2 records to `Bombardier Twindexx Vario` (160 km/h) or `Stadler KISS` (200 km/h) by
+  train number (`41xx` = KISS, `28xx`/`48xx`/`49xx` = Twindexx), and display `Baureihe 605` for
+  ICE TD/ICE-TD records even when `series` is null.
+- Show “Einordnung” only for internal names (`status === "internal"`).
 - Show a prominent header disclaimer that this is a KI-generiertes Hobbyprojekt (“AI Slop”), not an
   official DB service, with a GitHub repository link.
 - Show the semantic data changelog; link the GitHub repository and its commit history from the

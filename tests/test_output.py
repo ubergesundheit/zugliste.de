@@ -134,6 +134,10 @@ def test_build_and_validate_single_file(tmp_path, monkeypatch):
     assert "AI Slop" in html
     assert 'class="ai-slop"' in html
     assert '"subseries":"Baureihe 412 lang"' in html
+    assert 'addFact(facts, "Baureihe"' in html
+    assert 'addFact(facts, "Hersteller"' in html
+    assert 'addFact(facts, "Fahrzeug"' not in html
+    assert 'if (status === "internal")' in html
     assert (dist_dir / "CNAME").read_text(encoding="utf-8").strip() == "zugliste.de"
     assert (dist_dir / ".nojekyll").exists()
 
@@ -142,6 +146,17 @@ def test_build_and_validate_single_file(tmp_path, monkeypatch):
     assert manifest["display"] == "standalone"
     assert manifest["theme_color"] == "#0b0c11"
     assert {icon["purpose"] for icon in manifest["icons"]} == {"any", "maskable"}
+    details = json.loads(
+        (index.read_text(encoding="utf-8").split('id="train-data">', 1)[1].split("</script>", 1)[0])
+    )["series_details"]
+    assert details["Baureihe 401"]["vmax"] == "280 km/h"
+    assert details["Baureihe 605"]["baureihe"] == "Baureihe 605"
+    assert "Twindexx" in details["IC2-Twindexx"]["baureihe"]
+    assert "KISS" in details["IC2-KISS"]["baureihe"]
+    assert details["IC2-Twindexx"]["vmax"] == "160 km/h"
+    assert details["IC2-KISS"]["vmax"] == "200 km/h"
+    assert details["Baureihe 412 lang"]["vmax"] == "265 km/h"
+    assert details["Baureihe 412 kurz"]["vmax"] == "250 km/h"
     sw = (dist_dir / "sw.js").read_text(encoding="utf-8")
     assert 'CACHE_NAME = "zugliste-pwa-' in sw
     assert '"./index.html"' in sw

@@ -12,12 +12,15 @@ If a change contradicts `plan.md`, update `plan.md` in the same change set.
 Static website at **https://zugliste.de**. Users type a train name, place, or Triebzugnummer and see
 information scraped from the German Wikipedia article `Liste benannter IC/ICE-Fahrzeuge` plus a
 small fixed registry of per-Baureihe articles. Unnamed trains with a train number are included too.
-The deployed page is **one self-contained `index.html`** built by a Python script, orchestrated by a
-Makefile and uv, and deployed by GitHub Actions to GitHub Pages on a schedule.
+The deployed page is **one self-contained `index.html` app shell** built by a Python script,
+orchestrated by a Makefile and uv, and deployed by GitHub Actions to GitHub Pages on a schedule.
+Same-origin PWA files (`manifest.webmanifest`, `sw.js`, icons in `assets/`) make it installable and
+usable offline after the first visit.
 
 Runtime rule: **no external data after page load**. No CDNs, web fonts, remote images, APIs,
-analytics, or tracking. The only outbound URLs are normal user-clickable links (source pages,
-license).
+analytics, or tracking; page JavaScript makes no network requests. Only same-origin PWA files are
+loaded automatically; the only outbound URLs are normal user-clickable links (source pages,
+license, repository).
 
 ---
 
@@ -27,10 +30,10 @@ Use these commands. Do not invent alternative build paths.
 
 ```sh
 make fetch    # fetch Wikipedia and update data/trains.json, data/changelog.json, data/source.json
-make build    # generate dist/index.html (+ CNAME, .nojekyll); must work offline
+make build    # generate dist/index.html, PWA files (+ CNAME, .nojekyll); must work offline
 make update   # fetch + build
 make test     # pytest (offline, uses fixtures)
-make check    # validate single-file output and required content/links
+make check    # validate app shell, PWA files, and required content/links
 make git-check # verify the repository uses the required SHA-256 object format
 make serve    # preview dist/ on http://localhost:8000
 make clean    # remove dist/ and caches
@@ -60,9 +63,10 @@ running ad-hoc scripts.
 - `uv.lock` — resolved lockfile (commit it).
 - `.python-version` — Python version used by uv (3.15).
 - `scripts/fetch_wikipedia.py` — MediaWiki API client, table parsing, normalization, diffing, and data update.
-- `scripts/build_html.py` — single-file HTML generation and server-rendered changelog.
+- `scripts/build_html.py` — app-shell HTML generation, PWA output, and server-rendered changelog.
 - `scripts/validate_output.py` — output guardrails used by `make check`.
-- `templates/` — HTML template, source CSS, source JS.
+- `templates/` — HTML template, source CSS, source JS, web app manifest, service worker.
+- `assets/` — committed PWA icons/favicons copied to `dist/` at build time.
 - `data/trains.json` — generated canonical dataset (commit it).
 - `data/changelog.json` — append-only semantic change history (commit it).
 - `data/source.json` — primary source revision/timestamp plus the full registered source list
@@ -91,11 +95,13 @@ Do not add a backend, database, CDN, or client-side framework.
 
 ## Hard constraints
 
-1. **Single-file output.** `dist/index.html` contains all CSS, JS, data, and changelog inline.
-   No `<script src>`, `<link rel="stylesheet">`, remote font, or remote image. Verify with
-   `make check`.
-2. **No runtime network access.** No `fetch`, `XMLHttpRequest`, WebSocket, beacon, or third-party
-   embed in the page. Search and rendering use embedded data only.
+1. **Self-contained app shell + PWA files.** `dist/index.html` contains all CSS, JS, data, and
+   changelog inline. Add only same-origin PWA files (`manifest.webmanifest`, `sw.js`, icons from
+   `assets/`). No `<script src>`, `<link rel="stylesheet">`, remote font, or remote image. Verify
+   with `make check`.
+2. **No runtime network access in page JS.** No `fetch`, `XMLHttpRequest`, WebSocket, beacon, or
+   third-party embed in `index.html`. Search and rendering use embedded data only; the service
+   worker precaches first-party static files for offline use and ignores cross-origin requests.
 3. **Attribution is mandatory.** Keep a visible link to the main Wikipedia article, the global
    source list, a CC BY-SA 4.0 notice/link, and the data revision/date. Each record carries a
    `source_page` and `source_revision` used for its card link.
@@ -135,15 +141,17 @@ Do not add a backend, database, CDN, or client-side framework.
 - Cover umlauts (`München` → `munchen` / `muenchen`), `ß`, punctuation, dates, missing fields,
   rowspans, duplicate names, unnamed train rows, and malformed rows.
 - Changelog tests must cover added, removed, changed, no-op, and suspicious bulk changes.
-- Output tests must assert: one HTML file, no external subresources, embedded data/changelog,
-  source link, license link, repository/commit links, AI-Slop disclaimer, unnamed records,
-  Baureihe links, and safely escaped JSON.
+- Output tests must assert: inline app shell, no external subresources, valid PWA
+  manifest/service worker/CSP/icons, embedded data/changelog, source link, license link,
+  repository/commit links, AI-Slop disclaimer, unnamed records, Baureihe links, and safely
+  escaped JSON.
 
 ---
 
 ## Frontend conventions
 
-- Vanilla HTML/CSS/JS. No framework, no bundler, no external assets.
+- Vanilla HTML/CSS/JS. No framework, no bundler, no external assets; only committed same-origin
+  PWA icons in `assets/`.
 - German UI copy. Data names stay exactly as sourced.
 - Mobile first; test at 320 px width. Desktop uses the same markup.
 - Semantic HTML, labels, buttons, and `aria-live` for search result updates.
@@ -162,8 +170,11 @@ Do not add a backend, database, CDN, or client-side framework.
 - Support `?q=` deep links via `history.replaceState`.
 - Respect `prefers-color-scheme` and `prefers-reduced-motion`.
 - Keep CSS/JS source readable in `templates/`; inline them at build time.
-- Maintain the restrictive CSP from `plan.md`. If a feature would require loosening it, stop and
-  update the plan/decision first.
+- Maintain the restrictive CSP from `plan.md` (`default-src 'none'`, `connect-src 'none'`,
+  `manifest-src 'self'`, `worker-src 'self'`, `img-src 'self' data:`). If a feature would require
+  loosening it, stop and update the plan/decision first.
+- Keep the service worker's cache name derived from the build content so data updates refresh
+  offline caches; never precache cross-origin URLs.
 
 ---
 
@@ -267,8 +278,8 @@ A change is complete when:
 - [ ] `make git-check` passes.
 - [ ] `make test` passes.
 - [ ] `make build` works offline from committed data.
-- [ ] `make check` passes (single file, no external subresources, required links/content,
-  repository/commit links, unnamed records, and Baureihe links).
+- [ ] `make check` passes (inline app shell, PWA files, no external subresources, required
+  links/content, repository/commit links, unnamed records, and Baureihe links).
 - [ ] Search and responsive behavior were manually sanity-checked.
 - [ ] `plan.md` / this file are updated if behavior or commands changed.
 - [ ] `DECISIONS.md` has a new appended entry for this change.
@@ -290,6 +301,7 @@ A change is complete when:
 
 ## When in doubt
 
-Prefer the simpler solution that preserves the single-file, no-external-loads guarantee. Read
+Prefer the simpler solution that preserves the self-contained app shell and no-external-loads
+guarantee. Read
 `DECISIONS.md` and append a new ADR before changing a recorded decision. Ask before adding
 dependencies, changing the domain/deployment model, or relaxing CSP/attribution.

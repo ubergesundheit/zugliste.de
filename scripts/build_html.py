@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the single-file website from committed data.
+"""Build the self-contained website plus PWA assets from committed data.
 
 Input:
     data/trains.json
@@ -8,18 +8,26 @@ Input:
     templates/index.html
     templates/styles.css
     templates/app.js
+    templates/manifest.webmanifest
+    templates/sw.js
+    assets/*
 
 Output:
     dist/index.html
+    dist/manifest.webmanifest
+    dist/sw.js
+    dist/<icon assets>
     dist/CNAME
     dist/.nojekyll
 """
 
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 import re
+import shutil
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -28,7 +36,10 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "data"
 TEMPLATE_DIR = ROOT / "templates"
+ASSETS_DIR = ROOT / "assets"
 DIST_DIR = ROOT / "dist"
+MANIFEST_NAME = "manifest.webmanifest"
+SW_NAME = "sw.js"
 
 CNAME = "zugliste.de"
 DEFAULT_SOURCE_URL = "https://de.wikipedia.org/wiki/Liste_benannter_IC/ICE-Fahrzeuge"
@@ -330,12 +341,33 @@ def main() -> int:
         print(f"error: unreplaced template placeholders: {', '.join(leftovers[:5])}", file=sys.stderr)
         return 1
 
+    manifest = (TEMPLATE_DIR / MANIFEST_NAME).read_text(encoding="utf-8")
+    json.loads(manifest)
+    sw_template = (TEMPLATE_DIR / SW_NAME).read_text(encoding="utf-8")
+    asset_files = sorted(path for path in ASSETS_DIR.iterdir() if path.is_file())
+    if not asset_files:
+        print(f"error: no PWA assets found in {ASSETS_DIR}", file=sys.stderr)
+        return 1
+
+    cache_version = hashlib.sha256(
+        (output + "\n" + manifest).encode("utf-8")
+    ).hexdigest()[:12]
+    sw = sw_template.replace("{{CACHE_VERSION}}", cache_version)
+    if "{{" in sw:
+        print("error: unreplaced placeholder in sw.js", file=sys.stderr)
+        return 1
+
     DIST_DIR.mkdir(parents=True, exist_ok=True)
     (DIST_DIR / "index.html").write_text(output, encoding="utf-8")
+    (DIST_DIR / MANIFEST_NAME).write_text(manifest, encoding="utf-8")
+    (DIST_DIR / SW_NAME).write_text(sw, encoding="utf-8")
+    for asset in asset_files:
+        shutil.copyfile(asset, DIST_DIR / asset.name)
     (DIST_DIR / "CNAME").write_text(CNAME + "\n", encoding="utf-8")
     (DIST_DIR / ".nojekyll").write_text("", encoding="utf-8")
 
     print(f"built: {DIST_DIR / 'index.html'}")
+    print(f"pwa: {MANIFEST_NAME}, {SW_NAME}, {len(asset_files)} assets")
     print(f"records: {len(records)}, changelog entries: {len(entries)}")
     print(f"size: {(DIST_DIR / 'index.html').stat().st_size:,} bytes")
     return 0

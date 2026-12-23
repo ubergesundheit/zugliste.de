@@ -43,7 +43,7 @@ jobs:
       - name: Fetch, parse and build
         run: make update
 
-      - name: Validate single-file output
+      - name: Validate app shell and PWA output
         run: make check
 
       - name: Commit data changes

@@ -12,7 +12,7 @@ included. The page is rebuilt and deployed to GitHub Pages by GitHub Actions on 
 - Hosting: GitHub Pages (Actions deployment, custom domain)
 - Build: Makefile + uv + Python 3.15 (code remains compatible with 3.12+)
 - Git: SHA-256 repositories; Git 2.30+ and `actions/checkout` 6.0.3+
-- Runtime: no backend, no database, no external subresources
+- Runtime: no backend, no database, no third-party subresources; installable PWA with offline app shell
 
 ---
 
@@ -23,9 +23,11 @@ included. The page is rebuilt and deployed to GitHub Pages by GitHub Actions on 
 - Search IC/ICE vehicles by name, place, train number, series, or type.
 - Include unnamed trains by Triebzugnummer, with a clear “noch ohne Namen” state.
 - Work well on phones (320 px and up) and on desktop.
-- Ship a **single HTML file** containing markup, CSS, JavaScript, data, and changelog.
+- Ship a **single HTML app shell** containing markup, CSS, JavaScript, data, and changelog, plus
+  same-origin PWA metadata/icons (`manifest.webmanifest`, `sw.js`, `assets/*`) so the site is
+  installable and works offline after the first visit.
 - Load **no external data after the page has loaded**: no CDNs, web fonts, remote images,
-  analytics, APIs, or tracking.
+  analytics, APIs, or tracking; application JavaScript makes no network requests.
 - Update automatically from Wikipedia on a schedule.
 - Show data provenance, last update time, source revision, and a human-readable changelog.
 - Link prominently to the original Wikipedia article (outbound link only; never fetched by the page).
@@ -37,15 +39,19 @@ included. The page is rebuilt and deployed to GitHub Pages by GitHub Actions on 
 - No user accounts, comments, cookies, or analytics.
 - No admin UI or database.
 - No real-time tracking of train positions.
-- No images of trains (they would bloat the single file); text-only UI.
+- No images of trains (they would bloat the app shell); text-only result UI, with PWA icons only
+  for installation/browser tabs.
 - Not a general train database: scope is the vehicles with a usable train/name mapping on the
   registered source pages, including unnamed trains that have a Triebzugnummer.
 
-### Interpretation of “single HTML file”
+### Interpretation of “single HTML app shell”
 
-`index.html` is the whole application and must not request any subresources. Deployment metadata
-files (`CNAME`, `.nojekyll`) are allowed because the browser never loads them as part of the page.
-Outbound links to Wikipedia and the license are allowed; they are only followed on user action.
+`index.html` is the whole application: all CSS, JS, data, and changelog are inline, and no
+external script, stylesheet, image, font, or API is requested. The only additional browser-loaded
+files are the same-origin PWA resources (`manifest.webmanifest`, `sw.js`, and the committed icon
+files in `assets/`); deployment metadata (`CNAME`, `.nojekyll`) is never loaded by the browser.
+Outbound links to Wikipedia, the license, and the repository are allowed; they are only followed
+on user action and never cached by the service worker.
 
 ---
 
@@ -64,7 +70,8 @@ Outbound links to Wikipedia and the license are allowed; they are only followed 
    - parse tables with BeautifulSoup          - inline CSS, JS, JSON
    - normalize + merge records                - embed changelog + attribution
    - diff against previous data               - write dist/index.html
-   - update data/changelog.json               - write dist/CNAME, dist/.nojekyll
+   - update data/changelog.json               - generate manifest.webmanifest + sw.js
+                                              - copy assets/*, CNAME, .nojekyll
               │                                       │
               └───────────────────┬───────────────────┘
                                   ▼
@@ -83,9 +90,12 @@ Supporting flow:
 - `data/changelog.json` — append-only history of semantic data changes, committed.
 - `data/source.json` — primary source revision/timestamp plus the full registered `sources` list,
   committed with data changes.
-- `dist/` — generated output, git-ignored, uploaded as the Pages artifact.
+- `assets/` — committed PWA icon/favicon files extracted from `train-pwa-assets.zip`.
+- `dist/` — generated output (`index.html`, `manifest.webmanifest`, `sw.js`, icons, `CNAME`,
+  `.nojekyll`), git-ignored, uploaded as the Pages artifact.
 
-There is no server-side runtime. The browser only loads `index.html` from `zugliste.de`.
+There is no server-side runtime. The browser loads the inline app shell, the same-origin PWA
+metadata/service worker/icons from `zugliste.de`, and no third-party resources.
 
 ---
 
@@ -274,7 +284,7 @@ Deduplicate:
 
 ---
 
-## 4. Website (single-file UI)
+## 4. Website (self-contained UI and PWA)
 
 ### 4.1 Layout
 
@@ -334,20 +344,32 @@ Deduplicate:
 - System font stack; no web fonts.
 - CSS custom properties for colors, spacing, radii.
 - Light theme by default; optional `prefers-color-scheme: dark` support.
-- No images, no icon font; inline SVG icons if needed.
+- No images of trains, no icon font; PWA icons live in `assets/` and are not inline in the app shell.
 - WCAG AA contrast, visible focus rings, min 44 px touch targets, `prefers-reduced-motion`.
 
-### 4.5 Single-file constraints
+### 4.5 App-shell and PWA constraints
 
-- Inline `<style>` and `<script>` only; no external `src`/`href` subresources.
+- Inline `<style>` and `<script>` only; no external script, stylesheet, or font.
+- Allowed same-origin `<link>` elements: `manifest.webmanifest`, `favicon.ico`, PNG favicons,
+  and `apple-touch-icon.png`, all copied from `assets/`. Any other `<link>` or remote asset fails
+  `make check`.
 - Embed data as JSON in `<script type="application/json" id="train-data">`, escaping `<`, `>`,
   `&`, and `</script>` sequences.
 - Render the complete changelog server-side into the HTML; no changelog request is needed.
+- `manifest.webmanifest`: German `name`/`short_name`, `id`/`start_url`/`scope` `"./"`,
+  `display: "standalone"`, `theme_color: "#0b0c11"`, `background_color: "#fefefe"`, and
+  `any`/`maskable` PNG icons (`icon-192.png`, `icon-512.png`, `icon-maskable-512.png`).
+- `sw.js`: cache name derived from the SHA-256 of the built HTML and manifest (deterministic
+  cache busting), precaches the app shell, manifest, and icons on install, deletes stale caches
+  on activate, uses network-first with `./index.html` offline fallback for navigations and
+  cache-first for same-origin assets, and ignores cross-origin requests.
+- Register the service worker from `templates/app.js` only over HTTP(S), never on `file:`.
 - Add a restrictive CSP meta tag:
-  `default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'`.
-  (Outbound navigation links still work; CSP does not prevent normal link clicks.)
-- Keep the generated file under ~500 KB after including unnamed trains. The current dataset with
-  all train-numbered vehicles is about 375 KB, including per-record provenance.
+  `default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'`.
+  Page JavaScript still cannot use `fetch`, XHR, WebSocket, or beacons; outbound navigation links
+  still work (CSP does not prevent normal link clicks).
+- Keep the generated `index.html` under ~500 KB after including unnamed trains. The current dataset
+  with all train-numbered vehicles is about 388 KB, including per-record provenance.
 - Minify CSS/JS only if it does not hurt readability of the template sources.
 
 ---
@@ -414,10 +436,21 @@ Deduplicate:
 │   ├── fetch_wikipedia.py        # fetch + parse + normalize + changelog
 │   ├── build_html.py
 │   └── validate_output.py
+├── assets/                       # committed PWA icons/favicons
+│   ├── apple-touch-icon.png
+│   ├── favicon-16.png
+│   ├── favicon-32.png
+│   ├── favicon-48.png
+│   ├── favicon.ico
+│   ├── icon-192.png
+│   ├── icon-512.png
+│   └── icon-maskable-512.png
 ├── templates/
 │   ├── index.html
 │   ├── styles.css
-│   └── app.js
+│   ├── app.js
+│   ├── manifest.webmanifest
+│   └── sw.js
 ├── tests/
 │   ├── fixtures/
 │   │   ├── wiki_tables.html
@@ -429,6 +462,9 @@ Deduplicate:
 │   └── test_output.py
 └── dist/                         # generated, git-ignored
     ├── index.html
+    ├── manifest.webmanifest
+    ├── sw.js
+    ├── <icon assets from assets/>
     ├── CNAME
     └── .nojekyll
 ```
@@ -447,10 +483,10 @@ for the required process.
 .PHONY: fetch build update test check serve clean
 
 fetch:      ## uv run Python fetch script; update data/*.json + changelog
-build:      ## uv run Python builder; generate dist/index.html
+build:      ## uv run Python builder; generate dist/index.html + PWA files
 update:     ## fetch + build
 test:       ## uv run --frozen pytest
-check:      ## validate output: single file, no external subresources, links present
+check:      ## validate output: inline app shell, PWA files, no external subresources, links present
 serve:      ## preview dist/ at http://localhost:8000
 clean:      ## remove dist/ and caches
 ```
@@ -546,7 +582,8 @@ writes back data, or deploys.
 - Normalization tests: umlauts, `ß`, punctuation, parentheses, train numbers, unnamed records,
   duplicate names, and unnamed-to-named merging.
 - Changelog tests: added / removed / changed / no change / suspicious bulk change.
-- Build tests: output is one HTML file; no external subresources; data and changelog present;
+- Build tests: inline HTML app shell; no external subresources; valid manifest, service worker,
+  CSP, and icon assets; disallowed `<link>` and loose CSP are rejected; data and changelog present;
   source, license, repository, commit-history, unnamed-record, and Baureihe links present; the
   search-form marker used by the post-deploy root check is present; JSON embedding is safely
   escaped.
@@ -560,8 +597,10 @@ writes back data, or deploys.
 - Search: exact, partial, umlaut-free, case variants, train number, no results.
 - Lighthouse mobile: Performance/Accessibility/Best Practices/SEO ≥ 95 (no external resources
   should make this easy).
-- Confirm via DevTools Network tab: exactly one document request after navigation, no XHR/fetch,
-  no font/image/CSS/JS requests.
+- Confirm via DevTools Network tab: only same-origin PWA resource requests (document first, then
+  manifest/icons/service worker), no XHR/fetch, no third-party requests.
+- Install as a standalone PWA on a phone, reload offline, and verify search still works from the
+  precached app shell.
 - Test with JavaScript disabled: the static header/footer/source/attribution/changelog are still
   readable (search can be progressive enhancement).
 
@@ -582,7 +621,7 @@ Each milestone should leave `make test` and `make build` green.
 
 ## 11. Acceptance criteria
 
-- [ ] Opening `index.html` (or https://zugliste.de) makes no external subresource requests.
+- [ ] Opening `index.html` (or https://zugliste.de) makes no third-party subresource requests.
 - [ ] Typing a train name or Triebzugnummer shows matching vehicles and their details.
 - [ ] Search is diacritic-insensitive and works for partial names and train numbers.
 - [ ] Unnamed trains appear as “Triebzug <Nummer>” and every card links to its Baureihe page.

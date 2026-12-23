@@ -433,3 +433,40 @@ publishing a blank page. A custom domain without DNS must be fixed in GitHub Pag
 the repository cannot clear it because `GITHUB_TOKEN` cannot administer Pages settings. Affected
 files: `.github/workflows/update-and-deploy.yml`, `scripts/validate_output.py`, `AGENTS.md`,
 `plan.md`, `README.md`, `DECISIONS.md`.
+
+---
+
+## ADR-0020: Installable PWA with committed icon assets and offline service worker
+
+- Date: 2026-12-23
+- Status: Accepted
+- Supersedes: ADR-0001
+
+**Context:** The site should be installable on phones and work offline after the first visit. That
+requires first-party PWA files (`manifest.webmanifest`, `sw.js`, icons), which the strict
+single-file/no-subresource rule of ADR-0001 forbids. Committed icon assets are supplied in
+`train-pwa-assets.zip` (16/32/48 px favicons, `favicon.ico`, `apple-touch-icon.png`,
+`icon-192.png`, `icon-512.png`, `icon-maskable-512.png`), using `#0b0c11` and `#fefefe` as the
+icon palette.
+
+**Decision:** Keep the entire application markup, CSS, JS, dataset, and changelog inline in
+`dist/index.html`, and emit a small fixed set of same-origin PWA files from `assets/` and
+`templates/`: `manifest.webmanifest` (standalone display, German metadata, `any`/`maskable`
+icons), `sw.js` (versioned cache derived from the built HTML and manifest, precaching the app
+shell and icons, network-first navigation with offline fallback, cache-first assets, and a
+same-origin guard), and the eight icon files. Add `<link rel="manifest">`, icon/`theme-color`
+meta tags, `img-src 'self' data:`, `manifest-src 'self'`, `worker-src 'self'` to the CSP, and
+service worker registration in `templates/app.js`. Keep `default-src 'none'` and
+`connect-src 'none'` for the page so application JavaScript still makes no network calls and no
+third-party/CDN resource is ever loaded. Only user-clickable Wikipedia/license/repository links
+may leave the origin.
+
+**Consequences:** `make check` allows only local `manifest`/`icon`/`apple-touch-icon` links and
+validates the manifest, service worker, CSP, and all icon files; any other `<link>` or remote
+subresource still fails. Builds remain deterministic via a content-derived cache version, so data
+updates bust the service worker cache. `dist/` now contains the app shell plus PWA metadata and
+assets, all uploaded to GitHub Pages. Only first-party static files are cached offline; external
+links are never fetched automatically. Affected files: `assets/`, `templates/index.html`,
+`templates/app.js`, `templates/manifest.webmanifest`, `templates/sw.js`, `scripts/build_html.py`,
+`scripts/validate_output.py`, `tests/test_output.py`, `plan.md`, `README.md`,
+`AGENTS.md`, `.github/workflows/*.yml`, `DECISIONS.md`.

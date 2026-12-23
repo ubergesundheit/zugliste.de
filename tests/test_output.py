@@ -30,11 +30,8 @@ def make_record(index: int):
     }
 
 
-def test_build_and_validate_single_file(tmp_path, monkeypatch):
-    data_dir = tmp_path / "data"
-    dist_dir = tmp_path / "dist"
+def write_sample_data(data_dir: Path) -> None:
     data_dir.mkdir()
-
     records = [make_record(index) for index in range(12)]
     unnamed = make_record(12)
     unnamed.update(
@@ -100,6 +97,20 @@ def test_build_and_validate_single_file(tmp_path, monkeypatch):
         encoding="utf-8",
     )
 
+
+def patch_validator_paths(monkeypatch, dist_dir: Path) -> None:
+    monkeypatch.setattr(validate_output, "DIST", dist_dir)
+    monkeypatch.setattr(validate_output, "INDEX", dist_dir / "index.html")
+    monkeypatch.setattr(validate_output, "CNAME", dist_dir / "CNAME")
+    monkeypatch.setattr(validate_output, "MANIFEST", dist_dir / "manifest.webmanifest")
+    monkeypatch.setattr(validate_output, "SW", dist_dir / "sw.js")
+
+
+def test_build_and_validate_single_file(tmp_path, monkeypatch):
+    data_dir = tmp_path / "data"
+    dist_dir = tmp_path / "dist"
+    write_sample_data(data_dir)
+
     monkeypatch.setattr(build_html, "DATA_DIR", data_dir)
     monkeypatch.setattr(build_html, "DIST_DIR", dist_dir)
 
@@ -108,7 +119,10 @@ def test_build_and_validate_single_file(tmp_path, monkeypatch):
     index = dist_dir / "index.html"
     html = index.read_text(encoding="utf-8")
     assert "<script src" not in html
-    assert "<link" not in html
+    assert '<link rel="manifest" href="manifest.webmanifest">' in html
+    assert "manifest-src 'self'" in html
+    assert "worker-src 'self'" in html
+    assert "connect-src 'none'" in html
     assert "testort 11" in html
     assert "Daten abgeleitet aus" in html
     assert "Alle Quellseiten" in html
@@ -123,10 +137,70 @@ def test_build_and_validate_single_file(tmp_path, monkeypatch):
     assert (dist_dir / "CNAME").read_text(encoding="utf-8").strip() == "zugliste.de"
     assert (dist_dir / ".nojekyll").exists()
 
-    monkeypatch.setattr(validate_output, "DIST", dist_dir)
-    monkeypatch.setattr(validate_output, "INDEX", index)
-    monkeypatch.setattr(validate_output, "CNAME", dist_dir / "CNAME")
+    manifest = json.loads((dist_dir / "manifest.webmanifest").read_text(encoding="utf-8"))
+    assert manifest["name"] == "zugliste.de – IC/ICE-Fahrzeuge"
+    assert manifest["display"] == "standalone"
+    assert manifest["theme_color"] == "#0b0c11"
+    assert {icon["purpose"] for icon in manifest["icons"]} == {"any", "maskable"}
+    sw = (dist_dir / "sw.js").read_text(encoding="utf-8")
+    assert 'CACHE_NAME = "zugliste-pwa-' in sw
+    assert '"./index.html"' in sw
+    for asset in validate_output.PWA_ASSETS:
+        assert (dist_dir / asset).read_bytes() == (build_html.ASSETS_DIR / asset).read_bytes()
 
+    patch_validator_paths(monkeypatch, dist_dir)
+
+    assert validate_output.main() == 0
+
+    (dist_dir / "sw.js").unlink()
+    assert validate_output.main() == 1
+    (dist_dir / "sw.js").write_text(sw, encoding="utf-8")
+    (dist_dir / "icon-192.png").write_bytes(b"not a png")
+    assert validate_output.main() == 1
+    (dist_dir / "icon-192.png").write_bytes(
+        (build_html.ASSETS_DIR / "icon-192.png").read_bytes()
+    )
+    assert validate_output.main() == 0
+
+
+def test_validator_rejects_external_link_and_loose_csp(tmp_path, monkeypatch):
+    data_dir = tmp_path / "data"
+    dist_dir = tmp_path / "dist"
+    write_sample_data(data_dir)
+    monkeypatch.setattr(build_html, "DATA_DIR", data_dir)
+    monkeypatch.setattr(build_html, "DIST_DIR", dist_dir)
+    assert build_html.main() == 0
+    patch_validator_paths(monkeypatch, dist_dir)
+
+    index = dist_dir / "index.html"
+    original = index.read_text(encoding="utf-8")
+    assert validate_output.main() == 0
+
+    index.write_text(
+        original.replace(
+            "</head>",
+            '<link rel="stylesheet" href="https://example.com/x.css"></head>',
+        ),
+        encoding="utf-8",
+    )
+    assert validate_output.main() == 1
+
+    index.write_text(
+        original.replace(
+            "</head>",
+            '<link rel="stylesheet" href="styles.css"></head>',
+        ),
+        encoding="utf-8",
+    )
+    assert validate_output.main() == 1
+
+    index.write_text(
+        original.replace("connect-src 'none'", "connect-src 'self'"),
+        encoding="utf-8",
+    )
+    assert validate_output.main() == 1
+
+    index.write_text(original, encoding="utf-8")
     assert validate_output.main() == 0
 
 

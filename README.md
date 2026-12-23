@@ -6,9 +6,11 @@ from the German Wikipedia article
 and a small fixed registry of per-Baureihe articles. Trains that have no name yet are included when
 their train number is known.
 
-The deployed site is one self-contained `index.html`: all CSS, JavaScript, data, and the changelog
-are inlined. The browser makes no external subresource requests; Wikipedia and license links are
-only opened when a user clicks them.
+The deployed site has one self-contained `index.html` app shell: all CSS, JavaScript, data, and
+the changelog are inlined. Alongside it, same-origin PWA files (`manifest.webmanifest`, `sw.js`,
+and icons from `assets/`) make the site installable and usable offline after the first visit. No
+third-party subresources are requested; Wikipedia, license, and repository links are only opened
+when a user clicks them.
 
 Source code and commit history are at
 [github.com/ubergesundheit/zugliste.de](https://github.com/ubergesundheit/zugliste.de). The page
@@ -30,7 +32,7 @@ make fetch    # fetch Wikipedia; write data/*.json only on semantic changes
 make build    # generate dist/index.html from committed data (offline)
 make update   # fetch + build
 make test     # offline pytest suite
-make check    # validate single-file output and required links/content
+make check    # validate app shell, PWA files, and required links/content
 make git-check # verify the SHA-256 Git object format
 make serve    # preview dist/ on http://localhost:8000
 make clean
@@ -46,7 +48,8 @@ make clean
 2. New semantic changes are appended to `data/changelog.json`. Each record keeps the source page
    and revision it came from; `data/source.json` stores the full source list.
 3. `scripts/build_html.py` embeds the data, changelog, CSS, and JS into `dist/index.html`, adds the
-   Baureihe-link mapping, and writes `dist/CNAME` (`zugliste.de`) and `dist/.nojekyll`.
+   Baureihe-link mapping, generates `dist/manifest.webmanifest` and a content-versioned `dist/sw.js`,
+   copies the icons from `assets/`, and writes `dist/CNAME` (`zugliste.de`) and `dist/.nojekyll`.
 4. GitHub Actions runs tests, fetches, builds, validates, commits data changes back to `main`, and
    deploys `dist/` to GitHub Pages.
 

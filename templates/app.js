@@ -385,4 +385,10 @@
   state.showAll = params.get("alle") !== "0";
   showAllInput.checked = state.showAll;
   render();
+
+  if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    });
+  }
 })();

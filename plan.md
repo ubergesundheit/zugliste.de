@@ -331,7 +331,9 @@ Deduplicate:
   a link to the specific old revision when possible.
 - Show a global source list with every registered page and its revision/date. Each result card
   links to its own `source_page` at `source_revision` (`oldid`) and to the matching Baureihe
-  Wikipedia page.
+  Wikipedia page. Explain that revision links are the last checked Wikipedia revision per source and
+  may lag behind the live page until the next check; revision-only changes do not add changelog
+  entries.
 - Attribution: Wikipedia content is licensed CC BY-SA 4.0; link to the license and articles.
 - Changelog section shows all recorded entries with:
   - date/time of change,

@@ -152,6 +152,10 @@ SERIES_VEHICLE_TYPES = {
     "Baureihe 408": "ICE 3 Neo",
 }
 
+ICE_T_411_FIRST = {f"11{i:02d}" for i in range(1, 33)}
+ICE_T_411_SECOND = {f"11{i:02d}" for i in range(51, 85)} | {"1171", "1172", "1173", "1174", "1175", "1176", "1177", "1178", "1180", "1181", "1182", "1183", "1184"}
+ICE_T_4011 = {"1190", "1191", "1192"}
+
 SEMANTIC_FIELDS = (
     "name",
     "category",
@@ -869,6 +873,19 @@ def stable_id(
     return identifier
 
 
+def ice_t_subseries(series: str | None, train_number: str | None) -> tuple[str | None, str | None]:
+    if series != "Baureihe 411":
+        return series, None
+    number = clean_train_number(train_number or "")
+    if number in ICE_T_4011:
+        return "Baureihe 4011", None
+    if number in ICE_T_411_FIRST:
+        return "Baureihe 411", "Baureihe 411 1. Serie"
+    if number in ICE_T_411_SECOND:
+        return "Baureihe 411", "Baureihe 411 2. Serie"
+    return series, None
+
+
 def make_record(
     *,
     name: str | None,
@@ -919,6 +936,9 @@ def make_record(
     vehicle_type = vehicle_type or detected_type
     if series in SERIES_VEHICLE_TYPES:
         vehicle_type = SERIES_VEHICLE_TYPES[series]
+    series, derived_subseries = ice_t_subseries(series, normalized_train)
+    if subseries is None:
+        subseries = derived_subseries
 
     if not name:
         category = "unbenannt"

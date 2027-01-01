@@ -46,6 +46,7 @@ def test_original_table_includes_dates_rowspan_and_clean_text():
     assert record["status"] == "former"
     assert record["train_number"] == "1111"
     assert record["series"] == "Baureihe 411"
+    assert record["subseries"] == "Baureihe 411 1. Serie"
     assert record["vehicle_type"] == "ICE T"
     assert record["valid_from"] == "2002-10-31"
     assert record["valid_to"] == "2004-12-11"

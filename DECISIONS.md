@@ -518,3 +518,17 @@ not reintroduce the prefix.
 
 **Consequences:** Card facts avoid duplicated wording; the unnamed-card heading convention from
 ADR-0003 is unchanged. Affected files: `templates/app.js`, `AGENTS.md`, `plan.md`, `DECISIONS.md`.
+
+---
+
+## ADR-0023: Distinguish ICE T Baureihe 411 series and ÖBB 4011
+
+- Date: 2026-12-23
+- Status: Accepted
+- Supersedes: none
+
+**Context:** Baureihe 411 (ICE T) exists as first and second series, and three trains were operated as ÖBB class 4011 (1190–1192). The dataset exposed all of them only as `Baureihe 411`, so users could not distinguish the series/variant.
+
+**Decision:** Derive ICE T 411 variants at normalization time from the train number: 1101–1132 → `series: Baureihe 411`, `subseries: Baureihe 411 1. Serie`; 1151–1184 (including 1171–1178, 1180–1184) → `series: Baureihe 411`, `subseries: Baureihe 411 2. Serie`; 1190–1192 → `series: Baureihe 4011` (ÖBB). Add the corresponding Baureihe link/specification entries and include the variant in search/display through the existing `subseries` field.
+
+**Consequences:** Affected ICE T records now carry the series/variant distinction in committed data and future fetches; IDs and provenance are unchanged. `make check` validates the new series-detail keys. Affected files: `scripts/fetch_wikipedia.py`, `scripts/build_html.py`, `scripts/validate_output.py`, `data/trains.json`, `tests/test_parse.py`, `DECISIONS.md`.

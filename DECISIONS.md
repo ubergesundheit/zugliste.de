@@ -532,3 +532,17 @@ ADR-0003 is unchanged. Affected files: `templates/app.js`, `AGENTS.md`, `plan.md
 **Decision:** Derive ICE T 411 variants at normalization time from the train number: 1101–1132 → `series: Baureihe 411`, `subseries: Baureihe 411 1. Serie`; 1151–1184 (including 1171–1178, 1180–1184) → `series: Baureihe 411`, `subseries: Baureihe 411 2. Serie`; 1190–1192 → `series: Baureihe 4011` (ÖBB). Add the corresponding Baureihe link/specification entries and include the variant in search/display through the existing `subseries` field.
 
 **Consequences:** Affected ICE T records now carry the series/variant distinction in committed data and future fetches; IDs and provenance are unchanged. `make check` validates the new series-detail keys. Affected files: `scripts/fetch_wikipedia.py`, `scripts/build_html.py`, `scripts/validate_output.py`, `data/trains.json`, `tests/test_parse.py`, `DECISIONS.md`.
+
+---
+
+## ADR-0024: Show ICE 3neo (Baureihe 408) delivery Abruf
+
+- Date: 2026-12-23
+- Status: Accepted
+- Supersedes: none
+
+**Context:** Baureihe 408 deliveries are grouped into Abrufe (1. Abruf 1./2. Teil, 2. Abruf, 3. Abruf) on the source page, but records only showed the generic Baureihe 408.
+
+**Decision:** Map 408 source sections to `subseries` labels (`1. Abruf 1. Teil`, `1. Abruf 2. Teil`, `2. Abruf`, `3. Abruf`) and backfill committed 408 records by train-number range.
+
+**Consequences:** 408 cards/search now expose the Abruf via the existing `subseries` field; no schema or ID changes. Affected files: `scripts/fetch_wikipedia.py`, `data/trains.json`, `DECISIONS.md`.

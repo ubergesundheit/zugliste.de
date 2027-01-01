@@ -114,6 +114,12 @@ SOURCES: tuple[Source, ...] = (
         "https://de.wikipedia.org/wiki/DB-Baureihe_408",
         vehicle_type="ICE 3 Neo",
         series="Baureihe 408",
+        subseries_by_section=(
+            ("Tz 8001 bis 8016 (1. Abruf 1. Teil)", "1. Abruf 1. Teil"),
+            ("Tz 8017 bis 8030 (1. Abruf 2. Teil)", "1. Abruf 2. Teil"),
+            ("Tz 8031 bis 8073 (2. Abruf)", "2. Abruf"),
+            ("Tz 8074 bis 8090 (3. Abruf)", "3. Abruf"),
+        ),
     ),
     Source(
         "ice-l",
